@@ -7,6 +7,7 @@
 #include "searchquery.h"
 
 #include <QHash>
+#include <QSet>
 #include <QList>
 #include <QPair>
 #include <QSqlDatabase>
@@ -297,6 +298,11 @@ public:
     // Whether the sender asked for a read receipt (schema 7, with the body); nullopt: not known
     bool setReadReceiptRequested(qint64 message, bool requested);
     std::optional<bool> readReceiptRequested(qint64 message) const;
+    // Microsoft 365's kind of a message (MessageRow::itemType), read again (0.14.6): with the body,
+    // and for many messages at once by graph id. setItemTypes() changes only rows that differ and
+    // returns how many; their folders go into `folders`
+    bool setItemType(qint64 message, int type);
+    int setItemTypes(const QHash<QString, int> &types, QSet<qint64> *folders = nullptr);
     // Graph's search results (immutable ids) as cache rows; ids not in the cache are left out
     QHash<QString, qint64> messageIdsByGraphIds(const QStringList &graphIds) const;
     bool setRead(qint64 message, bool read);

@@ -59,6 +59,13 @@ QColor fillFor(const DisplayEvent &e, const QPalette &palette)
                             base.blueF() + (e.color.blueF() - base.blueF()) * amount);
 }
 
+// The subject with a paperclip in front when the event has attachments, as in Outlook (0.14.6)
+QString clipped(const DisplayEvent &e, const QString &title = {})
+{
+    const QString text = title.isNull() ? e.subject : title;
+    return e.json.value(QLatin1String("hasAttachments")).toBool() ? QStringLiteral("\U0001F4CE ") + text : text;
+}
+
 void drawEventBlock(QPainter &p, const QRectF &rect, const DisplayEvent &e, bool selected, const QPalette &palette, bool showTime)
 {
     p.save();
@@ -88,6 +95,7 @@ void drawEventBlock(QPainter &p, const QRectF &rect, const DisplayEvent &e, bool
     if (e.isPrivate) {
         title = QStringLiteral("\U0001F512 ") + title;
     }
+    title = clipped(e, title);
     p.setFont(bold);
     const QFontMetricsF fm(bold);
     QString second = e.location;
@@ -1276,7 +1284,7 @@ void MonthView::paintEvent(QPaintEvent *)
                 f.setStrikeOut(e.cancelled || e.response == 4);
                 p.setFont(f);
                 p.drawText(r.adjusted(14, 0, -2, 0), Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine,
-                           QLocale().toString(e.start.time(), timeFormat()) + QLatin1Char(' ') + e.subject);
+                           QLocale().toString(e.start.time(), timeFormat()) + QLatin1Char(' ') + clipped(e));
                 p.restore();
             }
             m_placed.append({r, e});
@@ -1478,7 +1486,7 @@ void AgendaView::setEvents(QDate first, QDate last, const QList<DisplayEvent> &e
         header->setData(0, Qt::UserRole, -1);
         for (int i : std::as_const(indexes)) {
             const DisplayEvent &e = m_events.at(i);
-            auto *item = new QTreeWidgetItem(m_tree, {eventTimeText(e), e.subject, e.location, QString()});
+            auto *item = new QTreeWidgetItem(m_tree, {eventTimeText(e), clipped(e), e.location, QString()});
             item->setData(0, Qt::UserRole, i);
             QPixmap swatch(12, 12);
             swatch.fill(e.color);

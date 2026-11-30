@@ -160,10 +160,15 @@ MainWindow::MainWindow(MailboxSet *mailboxes, DaemonClient *daemon, QWidget *par
     m_folders->setItemDelegate(new FolderDelegate(m_folders));
     m_folders->setUniformRowHeights(true);
     m_folders->setFrameShape(QFrame::NoFrame);
-    // Messages are dragged onto folders to move them
-    m_folders->setDragDropMode(QAbstractItemView::DropOnly);
+    // Messages are dragged onto folders to move them, and folders onto folders (0.14.6)
+    m_folders->setDragDropMode(QAbstractItemView::DragDrop);
+    m_folders->setDefaultDropAction(Qt::MoveAction);
     m_folders->setDropIndicatorShown(true);
+    // The whole row is the folder: no "between two folders" line, which dropped into their parent
+    // (0.14.6); folders have no order of their own to drop into
+    m_folders->setDragDropOverwriteMode(true);
     m_folderModel->setShowAllFolders(windowGroup().readEntry("ShowAllFolders", false));
+    connect(m_folderModel, &FolderModel::folderMoveRequested, this, &MainWindow::moveFolderTo);
     connect(m_folderModel, &FolderModel::filesDropped, this, [this](const QString &mailboxKey, qint64 folder, const QStringList &files) {
         importMessageFiles(mailboxKey, folder, files);
     });
@@ -4596,12 +4601,25 @@ void MainWindow::moveFolder(const QString &mailboxKey, qint64 folder)
     if (dialog.exec() != QDialog::Accepted || (dialog.folder() == 0 && !dialog.mailboxChosen()) || dialog.folder() == folder) {
         return;
     }
-    const std::optional<FolderRow> target = dialog.folder() != 0 ? store->folder(dialog.folder()) : std::nullopt;
+    moveFolderTo(mailboxKey, folder, dialog.folder());
+}
+
+void MainWindow::moveFolderTo(const QString &mailboxKey, qint64 folder, qint64 target)
+{
+    const Store *store = m_mailboxes->store(mailboxKey);
+    const std::optional<FolderRow> row = store ? store->folder(folder) : std::nullopt;
+    if (!row || !row->wellKnown.isEmpty() || target == folder) {
+        return;
+    }
+    const std::optional<FolderRow> into = target != 0 ? store->folder(target) : std::nullopt;
+    if (target != 0 && !into) {
+        return;
+    }
     folderChange(mailboxKey,
                  QStringLiteral("folderChange"),
-                 {{QStringLiteral("folder"), folder}, {QStringLiteral("action"), QStringLiteral("move")}, {QStringLiteral("target"), dialog.folder()}},
-                 target ? i18nc("@info:status %1 a folder, %2 another", "Folder %1 moved to %2.", row->name, target->name)
-                        : i18nc("@info:status %1 a folder", "Folder %1 moved to the top of the mailbox.", row->name));
+                 {{QStringLiteral("folder"), folder}, {QStringLiteral("action"), QStringLiteral("move")}, {QStringLiteral("target"), target}},
+                 into ? i18nc("@info:status %1 a folder, %2 another", "Folder %1 moved to %2.", row->name, into->name)
+                      : i18nc("@info:status %1 a folder", "Folder %1 moved to the top of the mailbox.", row->name));
 }
 
 void MainWindow::deleteFolder(const QString &mailboxKey, qint64 folder)

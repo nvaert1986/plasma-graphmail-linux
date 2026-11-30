@@ -8,6 +8,7 @@
 #include "cleanup.h"
 #include "messagedrag.h"
 #include "calendarwindow.h"
+#include "eventattachments.h"
 #include "composer.h"
 #include "contactswindow.h"
 #include "taskswindow.h"
@@ -716,7 +717,7 @@ int main(int argc, char **argv)
         if (calendar && parser.isSet(QStringLiteral("calendar-pick"))) {
             const QString days = parser.value(QStringLiteral("calendar-pick"));
             QTimer::singleShot(500, calendar, [calendar, days] {
-                qWarning().noquote() << "pick test:" << calendar->pickerDragForTests(days.section(QLatin1Char('-'), 0, 0).toInt(), days.section(QLatin1Char('-'), 1, 1).toInt());
+                qWarning().noquote() << "pick test:" << calendar->pickerDragForTests(days.section(QLatin1Char('-'), 0, 0), days.section(QLatin1Char('-'), 1, 1));
             });
         }
         if (calendar && parser.isSet(QStringLiteral("calendar-mouse"))) {
@@ -1024,6 +1025,29 @@ int main(int argc, char **argv)
         }
         if (calendar && parser.isSet(QStringLiteral("event")) && calendar->lastDialog()) {
             shown = calendar->lastDialog();
+            // An appointment's attachments (0.14.6): the list comes from Microsoft 365 (wait at
+            // most 15 s); with --save-attachments all are saved there. Counts only in the log.
+            if (auto *dialog = qobject_cast<GraphMail::EventDialog *>(shown)) {
+                GraphMail::EventAttachments *attachments = dialog->attachmentsForTests();
+                QElapsedTimer waited;
+                waited.start();
+                while (attachments->countForTests() == -2 && waited.elapsed() < 15000) {
+                    QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
+                }
+                int saved = 0;
+                int failed = 0;
+                if (parser.isSet(QStringLiteral("save-attachments"))) {
+                    QObject::connect(attachments, &GraphMail::EventAttachments::saved, attachments, [&saved, &failed](const QString &, bool ok) {
+                        ++(ok ? saved : failed);
+                    });
+                    const int started = attachments->saveAllForTests(parser.value(QStringLiteral("save-attachments")));
+                    waited.restart();
+                    while (saved + failed < started && waited.elapsed() < 120000) {
+                        QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
+                    }
+                }
+                qWarning().noquote() << "event attachments test:" << attachments->countForTests() << "listed," << saved << "saved," << failed << "failed";
+            }
         }
         if (calendar) {
             calendar->setTestAnswers(parser.isSet(QStringLiteral("test-series")), parser.value(QStringLiteral("test-comment")));

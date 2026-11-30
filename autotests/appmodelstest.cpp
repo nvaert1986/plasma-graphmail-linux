@@ -506,10 +506,68 @@ private Q_SLOTS:
         QVERIFY(model.canDropMimeData(&same, Qt::MoveAction, -1, -1, target));
         QVERIFY(!model.canDropMimeData(&other, Qt::MoveAction, -1, -1, target));
         QVERIFY(!model.canDropMimeData(&same, Qt::MoveAction, -1, -1, model.index(0, 0))); // not on the mailbox node
+        // 0.14.6: between two folders (a row under their parent) is no target: it moved the mail
+        // into the parent folder
+        QVERIFY(!model.canDropMimeData(&same, Qt::MoveAction, 0, 0, target));
         QSignalSpy moved(&model, &FolderModel::moveRequested);
+        model.dropMimeData(&same, Qt::MoveAction, 0, 0, target);
+        QCOMPARE(moved.size(), 0);
         model.dropMimeData(&same, Qt::MoveAction, -1, -1, target);
         QCOMPARE(moved.size(), 1);
         QCOMPARE(moved.first().at(2).value<QList<qint64>>(), (QList<qint64>{12, 13}));
+    }
+
+    // 0.14.6: a folder is dragged onto another folder of its mailbox (or onto the mailbox: its
+    // top level); not into itself or its subfolders, not where it is, Outlook's own folders stay
+    void dragFolders()
+    {
+        MailboxSet mailboxes;
+        mailboxes.reload();
+        FolderModel model(&mailboxes);
+        const QString key = account + QStringLiteral("/me");
+        auto find = [&model](const QString &name) {
+            const QModelIndexList hits = model.match(model.index(0, 0), Qt::DisplayRole, name, 1, Qt::MatchExactly | Qt::MatchRecursive);
+            return hits.isEmpty() ? QModelIndex() : hits.constFirst();
+        };
+        const QModelIndex mailbox = model.index(0, 0);
+        const QModelIndex accounting = find(QStringLiteral("Accounting"));
+        const QModelIndex child = find(QStringLiteral("Child of accounting"));
+        const QModelIndex zebra = find(QStringLiteral("Zebra projects"));
+        const QModelIndex inboxIndex = model.indexForWellKnown(key, QStringLiteral("inbox"));
+        QVERIFY(accounting.isValid() && child.isValid() && zebra.isValid() && inboxIndex.isValid());
+        QVERIFY(model.data(mailbox, FolderModel::IsMailboxRole).toBool());
+        QVERIFY(model.flags(accounting) & Qt::ItemIsDragEnabled);
+        QVERIFY(!(model.flags(inboxIndex) & Qt::ItemIsDragEnabled));
+        QVERIFY(!(model.flags(mailbox) & Qt::ItemIsDragEnabled));
+        QVERIFY(model.mimeData({inboxIndex}) == nullptr);
+
+        std::unique_ptr<QMimeData> dragged(model.mimeData({accounting}));
+        QVERIFY(dragged);
+        QVERIFY(model.canDropMimeData(dragged.get(), Qt::MoveAction, -1, -1, zebra));
+        QVERIFY(model.canDropMimeData(dragged.get(), Qt::MoveAction, -1, -1, inboxIndex));
+        QVERIFY(!model.canDropMimeData(dragged.get(), Qt::MoveAction, -1, -1, accounting)); // itself
+        QVERIFY(!model.canDropMimeData(dragged.get(), Qt::MoveAction, -1, -1, child)); // its subfolder
+        QVERIFY(!model.canDropMimeData(dragged.get(), Qt::MoveAction, -1, -1, mailbox)); // already at the top
+        QVERIFY(!model.canDropMimeData(dragged.get(), Qt::MoveAction, 0, 0, zebra)); // between folders
+
+        std::unique_ptr<QMimeData> sub(model.mimeData({child}));
+        QVERIFY(model.canDropMimeData(sub.get(), Qt::MoveAction, -1, -1, mailbox));
+        QVERIFY(!model.canDropMimeData(sub.get(), Qt::MoveAction, -1, -1, accounting)); // already there
+
+        QMimeData elsewhere;
+        elsewhere.setData(FolderModel::folderMimeType(), QByteArray("x/shared\n") + QByteArray::number(model.data(accounting, FolderModel::FolderIdRole).toLongLong()));
+        QVERIFY(!model.canDropMimeData(&elsewhere, Qt::MoveAction, -1, -1, zebra));
+
+        QSignalSpy moved(&model, &FolderModel::folderMoveRequested);
+        model.dropMimeData(dragged.get(), Qt::MoveAction, -1, -1, zebra);
+        model.dropMimeData(sub.get(), Qt::MoveAction, -1, -1, mailbox);
+        model.dropMimeData(dragged.get(), Qt::MoveAction, -1, -1, child);
+        QCOMPARE(moved.size(), 2);
+        QCOMPARE(moved.at(0).at(0).toString(), key);
+        QCOMPARE(moved.at(0).at(1).toLongLong(), model.data(accounting, FolderModel::FolderIdRole).toLongLong());
+        QCOMPARE(moved.at(0).at(2).toLongLong(), model.data(zebra, FolderModel::FolderIdRole).toLongLong());
+        QCOMPARE(moved.at(1).at(1).toLongLong(), model.data(child, FolderModel::FolderIdRole).toLongLong());
+        QCOMPARE(moved.at(1).at(2).toLongLong(), 0);
     }
 
     // Message files from the file manager: imported into the folder they are dropped on

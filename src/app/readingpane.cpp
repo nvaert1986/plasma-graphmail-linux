@@ -136,26 +136,10 @@ ReadingPane::ReadingPane(QWidget *parent)
     connect(m_attachments, &AttachmentStrip::saveToCloudRequested, this, [this](qint64 attachment) {
         AttachmentRow row;
         contentOf(attachment, &row);
-        // The folder used last when it is still synced, else the own OneDrive; Graph Sync's
-        // locations are in the dialog's Places
-        KConfigGroup group = KSharedConfig::openConfig(QStringLiteral("graphmailrc"), KConfig::NoGlobals)->group(QStringLiteral("Reading"));
-        QString folder = group.readEntry("CloudSaveFolder");
-        if (folder.isEmpty() || !QDir(folder).exists() || GraphSyncLink::locationOf(folder).id.isEmpty()) {
-            const QList<GraphSyncLink::Location> all = GraphSyncLink::locations();
-            folder = all.isEmpty() ? QString() : all.constFirst().localPath;
-            for (const GraphSyncLink::Location &l : all) {
-                if (l.kind == QLatin1String("personal")) {
-                    folder = l.localPath;
-                    break;
-                }
-            }
+        const QString path = askCloudSavePath(this, row.name);
+        if (!path.isEmpty()) {
+            saveAttachment(attachment, path);
         }
-        const QString path = QFileDialog::getSaveFileName(this, i18nc("@title:window", "Save to OneDrive or SharePoint"), QDir(folder).filePath(row.name));
-        if (path.isEmpty()) {
-            return;
-        }
-        group.writeEntry("CloudSaveFolder", QFileInfo(path).absolutePath());
-        saveAttachment(attachment, path);
     });
     connect(m_attachments, &AttachmentStrip::saveAllRequested, this, [this] {
         saveAllAttachments();
@@ -300,6 +284,45 @@ QString ReadingPane::mailboxKey() const
     return {};
 }
 
+void ReadingPane::followMeetingKind(const MessageRow &message)
+{
+    // 0.14.6: the kind can be corrected while the message is open (with its body, or by the
+    // daemon's check of the cached kinds): the meeting bar follows
+    if (message.itemType == m_meetingKind) {
+        return;
+    }
+    m_meetingKind = message.itemType;
+    if (message.itemType == 1 || message.itemType == 3) {
+        showMeeting(message);
+    } else {
+        m_meeting->hide();
+        m_meetingEventId.clear();
+    }
+}
+
+void ReadingPane::meetingNotLoaded(const MessageRow &message)
+{
+    // Before 0.14.6 the invitation then looked like normal mail; the daemon's log has Graph's answer
+    qWarning() << "The meeting of an invitation could not be loaded; message" << message.id;
+    m_meetingEventId.clear();
+    const QList<QAction *> old = m_meeting->actions();
+    for (QAction *a : old) {
+        m_meeting->removeAction(a);
+        a->deleteLater();
+    }
+    m_meeting->setMessageType(KMessageWidget::Warning);
+    m_meeting->setText(message.itemType == 1 ? i18nc("@info", "This is a meeting request, but its meeting could not be loaded from Microsoft 365.")
+                                             : i18nc("@info", "This is a meeting update, but its meeting could not be loaded from Microsoft 365."));
+    auto *retry = new QAction(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action", "Try Again"), m_meeting);
+    connect(retry, &QAction::triggered, this, [this, message] {
+        if (message.id == m_message) {
+            showMeeting(message);
+        }
+    });
+    m_meeting->addAction(retry);
+    m_meeting->animatedShow();
+}
+
 void ReadingPane::showMeeting(const MessageRow &message)
 {
     const QString key = mailboxKey();
@@ -310,13 +333,14 @@ void ReadingPane::showMeeting(const MessageRow &message)
     const bool request = message.itemType == 1;
     m_daemon->query(key.section(QLatin1Char('/'), 0, 0), key.section(QLatin1Char('/'), 1), QStringLiteral("meetingEvent"),
                     QString::fromUtf8(QJsonDocument(QJsonObject{{QStringLiteral("message"), id}}).toJson(QJsonDocument::Compact)), this,
-                    [this, id, request, key](const QString &json) {
-                        if (id != m_message || json.isEmpty()) {
+                    [this, id, request, key, message](const QString &json) {
+                        if (id != m_message) {
                             return;
                         }
                         const QJsonObject event = QJsonDocument::fromJson(json.toUtf8()).object().value(QLatin1String("event")).toObject();
                         const QString eventId = event.value(QLatin1String("id")).toString();
                         if (eventId.isEmpty()) {
+                            meetingNotLoaded(message);
                             return;
                         }
                         m_meetingEventId = request && !event.value(QLatin1String("isCancelled")).toBool() ? eventId : QString();
@@ -541,6 +565,10 @@ void ReadingPane::reload()
     }
     // The list may have arrived with the body (or later)
     refreshAttachments();
+    // So may the message's kind (an invitation the cache took for normal mail)
+    if (const std::optional<MessageRow> m = m_store->message(m_message)) {
+        followMeetingKind(*m);
+    }
     if (shownState() != m_shown) {
         showBody();
     }
@@ -570,6 +598,29 @@ std::optional<QByteArray> ReadingPane::contentOf(qint64 attachment, AttachmentRo
         }
     }
     return std::nullopt;
+}
+
+QString ReadingPane::askCloudSavePath(QWidget *parent, const QString &name)
+{
+    // The folder used last when it is still synced, else the own OneDrive; Graph Sync's
+    // locations are in the dialog's Places
+    KConfigGroup group = KSharedConfig::openConfig(QStringLiteral("graphmailrc"), KConfig::NoGlobals)->group(QStringLiteral("Reading"));
+    QString folder = group.readEntry("CloudSaveFolder");
+    if (folder.isEmpty() || !QDir(folder).exists() || GraphSyncLink::locationOf(folder).id.isEmpty()) {
+        const QList<GraphSyncLink::Location> all = GraphSyncLink::locations();
+        folder = all.isEmpty() ? QString() : all.constFirst().localPath;
+        for (const GraphSyncLink::Location &l : all) {
+            if (l.kind == QLatin1String("personal")) {
+                folder = l.localPath;
+                break;
+            }
+        }
+    }
+    const QString path = QFileDialog::getSaveFileName(parent, i18nc("@title:window", "Save to OneDrive or SharePoint"), QDir(folder).filePath(name));
+    if (!path.isEmpty()) {
+        group.writeEntry("CloudSaveFolder", QFileInfo(path).absolutePath());
+    }
+    return path;
 }
 
 QString ReadingPane::fileNameFor(const AttachmentRow &row, const QByteArray &data)
@@ -712,42 +763,47 @@ void ReadingPane::runPending(qint64 attachment)
         }
         file.close();
         file.setPermissions(QFileDevice::ReadOwner);
-        const QString name = QFileInfo(path).fileName();
-        // An Outlook message: as MIME into the same viewer
-        if (name.endsWith(QLatin1String(".msg"), Qt::CaseInsensitive)) {
-            QString error;
-            if (MimeMapi::msgToEml(path, path + QStringLiteral(".eml"), &error)) {
-                auto *viewer = new MimeTreeParser::Widgets::MessageViewerDialog(path + QStringLiteral(".eml"), this);
-                viewer->setAttribute(Qt::WA_DeleteOnClose);
-                viewer->show();
-                return;
-            }
-        }
-        // An attached mail: KDE's mail viewer, inside Graph Mail (also signed or encrypted mail)
-        if (name.endsWith(QLatin1String(".eml"), Qt::CaseInsensitive)) {
-            auto *viewer = new MimeTreeParser::Widgets::MessageViewerDialog(path, this);
+        openLocalFile(path, row.contentType, m_mailboxes, m_daemon, this);
+    }
+}
+
+void ReadingPane::openLocalFile(const QString &path, const QString &contentType, MailboxSet *mailboxes, DaemonClient *daemon, QWidget *parent)
+{
+    const QString name = QFileInfo(path).fileName();
+    // An Outlook message: as MIME into the same viewer
+    if (name.endsWith(QLatin1String(".msg"), Qt::CaseInsensitive)) {
+        QString error;
+        if (MimeMapi::msgToEml(path, path + QStringLiteral(".eml"), &error)) {
+            auto *viewer = new MimeTreeParser::Widgets::MessageViewerDialog(path + QStringLiteral(".eml"), parent);
             viewer->setAttribute(Qt::WA_DeleteOnClose);
             viewer->show();
             return;
         }
-        // Outlook's TNEF container: the files inside it
-        if (name.compare(QLatin1String("winmail.dat"), Qt::CaseInsensitive) == 0 || row.contentType == QLatin1String("application/ms-tnef")) {
-            if (TnefDialog *dialog = TnefDialog::open(path, path + QStringLiteral(".files"), this)) {
-                dialog->show();
-                return;
-            }
-        }
-        // An invitation or a calendar file: its events, with Add to Calendar
-        if (name.endsWith(QLatin1String(".ics"), Qt::CaseInsensitive) || row.contentType.startsWith(QLatin1String("text/calendar"))) {
-            if (IcsDialog *dialog = IcsDialog::open(path, m_mailboxes, m_daemon, this)) {
-                dialog->show();
-                return;
-            }
-        }
-        auto *job = new KIO::OpenUrlJob(QUrl::fromLocalFile(path));
-        job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, this));
-        job->start();
     }
+    // An attached mail: KDE's mail viewer, inside Graph Mail (also signed or encrypted mail)
+    if (name.endsWith(QLatin1String(".eml"), Qt::CaseInsensitive)) {
+        auto *viewer = new MimeTreeParser::Widgets::MessageViewerDialog(path, parent);
+        viewer->setAttribute(Qt::WA_DeleteOnClose);
+        viewer->show();
+        return;
+    }
+    // Outlook's TNEF container: the files inside it
+    if (name.compare(QLatin1String("winmail.dat"), Qt::CaseInsensitive) == 0 || contentType == QLatin1String("application/ms-tnef")) {
+        if (TnefDialog *dialog = TnefDialog::open(path, path + QStringLiteral(".files"), parent)) {
+            dialog->show();
+            return;
+        }
+    }
+    // An invitation or a calendar file: its events, with Add to Calendar
+    if (name.endsWith(QLatin1String(".ics"), Qt::CaseInsensitive) || contentType.startsWith(QLatin1String("text/calendar"))) {
+        if (IcsDialog *dialog = IcsDialog::open(path, mailboxes, daemon, parent)) {
+            dialog->show();
+            return;
+        }
+    }
+    auto *job = new KIO::OpenUrlJob(QUrl::fromLocalFile(path));
+    job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, parent));
+    job->start();
 }
 
 void ReadingPane::showMessage(Store *store, BlobStore *blobs, qint64 message)
@@ -771,9 +827,12 @@ void ReadingPane::showMessage(Store *store, BlobStore *blobs, qint64 message)
         m_unsubscribeBar->hide();
         m_unsubscribe = {};
         m_meetingEventId.clear();
+        m_meetingKind = m->itemType;
         if (m->itemType == 1 || m->itemType == 3) {
             showMeeting(*m);
         }
+    } else {
+        followMeetingKind(*m);
     }
     refreshAttachments();
     m_stack->setCurrentIndex(1);

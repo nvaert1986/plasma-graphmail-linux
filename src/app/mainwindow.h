@@ -397,6 +397,8 @@ private:
     void newFolder(const QString &mailboxKey, qint64 parent);
     void renameFolder(const QString &mailboxKey, qint64 folder);
     void moveFolder(const QString &mailboxKey, qint64 folder);
+    // Move Folder and a folder dragged onto another (target 0: the top of the mailbox)
+    void moveFolderTo(const QString &mailboxKey, qint64 folder, qint64 target);
     void deleteFolder(const QString &mailboxKey, qint64 folder);
     void markAllRead(const QString &mailboxKey, qint64 folder);
     void folderChange(const QString &mailboxKey, const QString &kind, const QJsonObject &args, const QString &done);

@@ -11,6 +11,7 @@
 
 #include <QDateTime>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -355,6 +356,29 @@ private Q_SLOTS:
         QVERIFY(ready.wait(5000));
         QCOMPARE(store->attachments(message).size(), 1);
         QVERIFY(!store->attachments(message).first().blob.isEmpty());
+    }
+
+    // 0.14.6: the body brings the message's kind as Microsoft 365 has it now; an invitation the
+    // cache took for normal mail becomes a meeting request when it is opened
+    void bodyCorrectsTheKind()
+    {
+        QCOMPARE(store->message(message)->itemType, 0);
+        // Built as an object: a hash sign in a raw string trips moc
+        const QJsonObject reply{{QStringLiteral("@odata.type"), QStringLiteral("#microsoft.graph.eventMessageRequest")},
+                                {QStringLiteral("body"), QJsonObject{{QStringLiteral("contentType"), QStringLiteral("html")}, {QStringLiteral("content"), QStringLiteral("<p>Invitation</p>")}}},
+                                {QStringLiteral("hasAttachments"), false}};
+        server->handler = [&reply](const FakeRequest &r) -> FakeReply {
+            if (r.target.startsWith("/v1.0/me/messages/m1?")) {
+                return jsonReply(200, QJsonDocument(reply).toJson(QJsonDocument::Compact));
+            }
+            return jsonReply(404, "{}");
+        };
+        BodyFetcher fetcher(&ctx);
+        QSignalSpy ready(&fetcher, &BodyFetcher::bodyReady);
+        fetcher.fetchNow(message);
+        fetcher.process(1);
+        QVERIFY(ready.wait(5000));
+        QCOMPARE(store->message(message)->itemType, 1);
     }
 
     void openedMessageJumpsTheQueue()

@@ -6,6 +6,7 @@
 #include "fakegraphserver.h"
 #include "graphmapper.h"
 #include "graphclient.h"
+#include "itemtypecheck.h"
 #include "throttle.h"
 #include "tokenprovider.h"
 
@@ -675,6 +676,91 @@ private Q_SLOTS:
         QCOMPARE(int(runSync(sync).outcome), int(SyncResult::Outcome::NetworkError));
         // Nothing is lost: the next run continues with the recent window
         QCOMPARE(store->syncState(folder).initialState, int(MailFolderSync::RecentWindow));
+    }
+
+    // 0.14.6: the kinds of cached messages read again, page by page; only rows that differ change
+    void itemTypeCheck()
+    {
+        const qint64 inbox = store->upsertFolder({0, QStringLiteral("F1"), {}, QStringLiteral("Inbox"), {}, 0, 0});
+        const qint64 sent = store->upsertFolder({0, QStringLiteral("F2"), {}, QStringLiteral("Sent Items"), {}, 0, 0});
+        auto add = [this](const QString &id, qint64 folder, int itemType) {
+            MessageRow row = Mapper::message(msg(id, QStringLiteral("k") + id), folder);
+            row.itemType = itemType;
+            QVERIFY(store->upsertMessage(row) == Store::Upsert::Inserted);
+        };
+        // m1 an invitation cached as mail, m2 the other way round, m3 right already, m4 a
+        // response cached as mail in another folder
+        add(QStringLiteral("m1"), inbox, 0);
+        add(QStringLiteral("m2"), inbox, 1);
+        add(QStringLiteral("m3"), inbox, 2);
+        add(QStringLiteral("m4"), sent, 0);
+        auto typed = [](const QString &id, const QString &type) {
+            QJsonObject item{{QStringLiteral("id"), id}};
+            if (!type.isEmpty()) {
+                // A hash sign in a raw string trips moc
+                item.insert(QStringLiteral("@odata.type"), QString(QStringLiteral("#microsoft.graph.") + type));
+            }
+            return item;
+        };
+        QStringList asked;
+        server->handler = [&](const FakeRequest &r) -> FakeReply {
+            const QString target = QString::fromUtf8(r.target);
+            asked.append(target);
+            if (target.startsWith(QLatin1String("/v1.0/me/messages?"))) {
+                // m9 is not in the cache: left out
+                return page({typed(QStringLiteral("m1"), QStringLiteral("eventMessageRequest")), typed(QStringLiteral("m2"), {}),
+                             typed(QStringLiteral("m9"), QStringLiteral("eventMessage"))},
+                            url(QStringLiteral("/page2")), {});
+            }
+            if (target == QLatin1String("/v1.0/page2")) {
+                return page({typed(QStringLiteral("m3"), QStringLiteral("eventMessageResponse")), typed(QStringLiteral("m4"), QStringLiteral("eventMessageResponse"))},
+                            {}, {});
+            }
+            return jsonReply(403, R"({"error":{"code":"ErrorAccessDenied","message":"Access is denied."}})");
+        };
+        auto check = [this](qint64 since) {
+            ItemTypeCheck check(&ctx);
+            ItemTypeCheck::Result result;
+            bool finished = false;
+            check.run(since, [&](const ItemTypeCheck::Result &r) {
+                result = r;
+                finished = true;
+            });
+            QTest::qWaitFor([&finished] {
+                return finished;
+            }, 10000);
+            return result;
+        };
+        ItemTypeCheck::Result result = check(0);
+        QVERIFY(result.ok);
+        QCOMPARE(result.checked, 5);
+        QCOMPARE(result.corrected, 3);
+        QCOMPARE(result.folders, (QSet<qint64>{inbox, sent}));
+        QCOMPARE(store->messageByGraphId(QStringLiteral("m1"))->itemType, 1);
+        QCOMPARE(store->messageByGraphId(QStringLiteral("m2"))->itemType, 0);
+        QCOMPARE(store->messageByGraphId(QStringLiteral("m3"))->itemType, 2);
+        QCOMPARE(store->messageByGraphId(QStringLiteral("m4"))->itemType, 2);
+        QVERIFY(!store->messageByGraphId(QStringLiteral("m9")));
+        QVERIFY(asked.constFirst().contains(QLatin1String("$select=id&$top=1000")));
+        QVERIFY(!asked.constFirst().contains(QLatin1String("filter")));
+
+        // Again: nothing left to correct. With a start: only mail received from then on
+        asked.clear();
+        result = check(QDateTime(QDate(2026, 11, 4), QTime(12, 0), QTimeZone::UTC).toMSecsSinceEpoch());
+        QVERIFY(result.ok);
+        QCOMPARE(result.corrected, 0);
+        QVERIFY(result.folders.isEmpty());
+        QVERIFY2(asked.constFirst().contains(QLatin1String("$filter=receivedDateTime%20ge%202026-11-04T12:00:00Z"))
+                     || asked.constFirst().contains(QLatin1String("$filter=receivedDateTime ge 2026-11-04T12:00:00Z")),
+                 qPrintable(asked.constFirst()));
+
+        // A shared mailbox without access to all of it: not ok, nothing changed
+        ctx.root = QStringLiteral("/users/abc");
+        result = check(0);
+        QVERIFY(!result.ok);
+        QVERIFY(!result.networkError);
+        QVERIFY(!result.error.isEmpty());
+        ctx.root = QStringLiteral("/me");
     }
 };
 

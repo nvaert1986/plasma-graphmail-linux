@@ -44,6 +44,13 @@ class ReadingPane : public QWidget
     Q_OBJECT
 
 public:
+    // Shared with appointments' attachments (0.14.6): a safe file name ("report.pdf", an attached
+    // mail with .eml), opening a downloaded copy (mail, .msg, winmail.dat and .ics inside Graph
+    // Mail, the rest with the desktop's program), and where to save into Graph Sync's folders
+    static QString fileNameFor(const AttachmentRow &row, const QByteArray &data);
+    static void openLocalFile(const QString &path, const QString &contentType, MailboxSet *mailboxes, DaemonClient *daemon, QWidget *parent);
+    static QString askCloudSavePath(QWidget *parent, const QString &name);
+
     explicit ReadingPane(QWidget *parent = nullptr);
     ~ReadingPane() override;
 
@@ -116,7 +123,6 @@ private:
     void saveAllAttachments(const QString &folder = {});
     void runPending(qint64 attachment);
     std::optional<QByteArray> contentOf(qint64 attachment, AttachmentRow *row) const;
-    static QString fileNameFor(const AttachmentRow &row, const QByteArray &data);
     void showNotice(const QString &text);
 
     struct Pending {
@@ -140,6 +146,8 @@ private:
     Unsubscribe::Way m_unsubscribe;
     void showUnsubscribe();
     void unsubscribe();
+    void followMeetingKind(const MessageRow &message);
+    void meetingNotLoaded(const MessageRow &message);
     void showMeeting(const MessageRow &message);
     // sendMode: 0 send now, 1 with a comment, 2 no response, -1 ask with a menu
     void proposeNewTime(const QString &eventGraphId, const EventDialog::NewTime &time);
@@ -147,6 +155,8 @@ private:
     void answered(const QString &text);
     void respondToMeeting(const QString &eventGraphId, const QString &action, int sendMode = -1, const QString &comment = {});
     QString m_meetingEventId;
+    // The kind (MessageRow::itemType) the meeting bar was made for
+    int m_meetingKind = 0;
     QString mailboxKey() const;
     DaemonClient *m_daemon = nullptr;
     MailboxSet *m_mailboxes = nullptr;

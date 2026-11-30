@@ -7,6 +7,8 @@
 #include "throttle.h"
 #include "tokenprovider.h"
 
+#include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSignalSpy>
@@ -190,6 +192,100 @@ private Q_SLOTS:
         QVERIFY(seen.value("POST").endsWith(R"( {"actions":{"markAsRead":true},"displayName":"B"})"));
         QVERIFY(seen.value("PATCH").contains("/messageRules/R1 {\"isEnabled\":false}"));
         QVERIFY(seen.value("DELETE").contains("/messageRules/R1"));
+        worker.stop();
+    }
+
+    // 0.14.6: an appointment's attachments are listed through its calendar (kind file, item or
+    // reference; content bytes not asked for), and one is downloaded into the file the app names
+    void eventAttachments()
+    {
+        FakeGraphServer server;
+        server.handler = [&server](const FakeRequest &r) {
+            if (r.target.contains("/calendars?")) {
+                return jsonReply(200, R"({"value":[{"id":"C1","name":"Calendar","canEdit":true,"isDefaultCalendar":true,"owner":{"address":"abc@example.com"}}]})");
+            }
+            if (r.target.contains("calendarView/delta")) {
+                const QByteArray link = server.baseUrl().toUtf8() + "/users/abc/calendarView/delta?$deltatoken=t1";
+                return jsonReply(200,
+                                 R"({"value":[{"id":"E1","subject":"Planning","type":"singleInstance","hasAttachments":true,)"
+                                 R"("start":{"dateTime":"2026-12-01T09:00:00.0000000","timeZone":"UTC"},"end":{"dateTime":"2026-12-01T10:00:00.0000000","timeZone":"UTC"}}],)"
+                                 R"("@odata.deltaLink":")"
+                                     + link + R"("})");
+            }
+            if (r.target.contains("/calendars/C1/events/E1/attachments?")) {
+                // (built, not a raw string: moc trips over "#" inside raw strings)
+                const auto attachment = [](const QString &type, const QString &id, const QString &name, const QString &contentType, int size) {
+                    return QJsonObject{{QStringLiteral("@odata.type"), QString(QStringLiteral("#microsoft.graph.") + type)},
+                                       {QStringLiteral("id"), id},
+                                       {QStringLiteral("name"), name},
+                                       {QStringLiteral("contentType"), contentType.isEmpty() ? QJsonValue() : QJsonValue(contentType)},
+                                       {QStringLiteral("size"), size},
+                                       {QStringLiteral("isInline"), false}};
+                };
+                const QJsonArray list{attachment(QStringLiteral("fileAttachment"), QStringLiteral("A1"), QStringLiteral("agenda.pdf"), QStringLiteral("application/pdf"), 5),
+                                      attachment(QStringLiteral("itemAttachment"), QStringLiteral("A2"), QStringLiteral("Minutes"), {}, 900),
+                                      attachment(QStringLiteral("referenceAttachment"), QStringLiteral("A3"), QStringLiteral("plan.xlsx"), {}, 0)};
+                return jsonReply(200, QJsonDocument(QJsonObject{{QStringLiteral("value"), list}}).toJson(QJsonDocument::Compact));
+            }
+            if (r.target.contains("/calendars/C1/events/E1/attachments/A1/")) {
+                return FakeReply{200, {{"Content-Type", "application/pdf"}}, "%PDF-"};
+            }
+            return jsonReply(404, R"({"error":{"code":"ErrorItemNotFound","message":"m"}})");
+        };
+        const MailboxConfig config = calendarOnly(server);
+        MailboxWorker worker(config, &tokens);
+        QSignalSpy status(&worker, &MailboxWorker::statusChanged);
+        QSignalSpy answers(&worker, &MailboxWorker::queryAnswered);
+        worker.start();
+        QTRY_COMPARE_WITH_TIMEOUT(lastState(status), QStringLiteral("idle"), 10000);
+        qint64 event = 0;
+        {
+            Store store;
+            QString error;
+            QVERIFY2(store.open(config.cacheDir + QStringLiteral("/cache.db"), Store::Mode::ReadOnly, &error), qPrintable(error));
+            const std::optional<EventRow> row = store.eventByGraphId(QStringLiteral("E1"));
+            QVERIFY(row);
+            event = row->id;
+        }
+        auto answer = [&answers](int i) {
+            return QJsonDocument::fromJson(answers.at(i).at(1).toString().toUtf8()).object();
+        };
+        worker.query(1, QStringLiteral("eventAttachments"), QStringLiteral(R"({"event":%1})").arg(event));
+        QTRY_COMPARE_WITH_TIMEOUT(answers.size(), 1, 10000);
+        QVERIFY(answer(0).value(QLatin1String("ok")).toBool());
+        const QJsonArray list = answer(0).value(QLatin1String("attachments")).toArray();
+        QCOMPARE(list.size(), 3);
+        QCOMPARE(list.at(0).toObject().value(QLatin1String("name")).toString(), QStringLiteral("agenda.pdf"));
+        QCOMPARE(list.at(0).toObject().value(QLatin1String("kind")).toString(), QStringLiteral("file"));
+        QCOMPARE(list.at(0).toObject().value(QLatin1String("size")).toInteger(), 5);
+        QCOMPARE(list.at(1).toObject().value(QLatin1String("kind")).toString(), QStringLiteral("item"));
+        QCOMPARE(list.at(2).toObject().value(QLatin1String("kind")).toString(), QStringLiteral("reference"));
+        // The list never asks for the content (contentBytes)
+        for (const FakeRequest &r : std::as_const(server.requests)) {
+            if (r.target.contains("/attachments?")) {
+                QVERIFY2(r.target.contains("select=id,name,contentType,size,isInline"), r.target.constData());
+            }
+        }
+
+        const QString file = dir.path() + QStringLiteral("/agenda.pdf");
+        worker.query(2, QStringLiteral("eventAttachmentFile"), QStringLiteral(R"({"event":%1,"attachment":"A1","file":"%2"})").arg(event).arg(file));
+        QTRY_COMPARE_WITH_TIMEOUT(answers.size(), 2, 10000);
+        QVERIFY(answer(1).value(QLatin1String("ok")).toBool());
+        QCOMPARE(answer(1).value(QLatin1String("bytes")).toInteger(), 5);
+        QFile saved(file);
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        QCOMPARE(saved.readAll(), QByteArray("%PDF-"));
+
+        // One Exchange no longer has: not ok, and no half file left behind
+        const QString gone = dir.path() + QStringLiteral("/gone.pdf");
+        worker.query(3, QStringLiteral("eventAttachmentFile"), QStringLiteral(R"({"event":%1,"attachment":"A9","file":"%2"})").arg(event).arg(gone));
+        QTRY_COMPARE_WITH_TIMEOUT(answers.size(), 3, 10000);
+        QVERIFY(!answer(2).value(QLatin1String("ok")).toBool());
+        QVERIFY(!QFile::exists(gone));
+        // An event the cache does not know
+        worker.query(4, QStringLiteral("eventAttachments"), QStringLiteral(R"({"event":987654})"));
+        QTRY_COMPARE_WITH_TIMEOUT(answers.size(), 4, 10000);
+        QVERIFY(!answer(3).value(QLatin1String("ok")).toBool());
         worker.stop();
     }
 

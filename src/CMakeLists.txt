@@ -14,6 +14,7 @@ target_sources(graphmailcore PRIVATE
     graphmailcore/eventqueue.cpp
     graphmailcore/graphmapper.cpp
     graphmailcore/itemqueue.cpp
+    graphmailcore/itemtypecheck.cpp
     graphmailcore/mailboxaccess.cpp
     graphmailcore/mailboxsettings.cpp
     graphmailcore/messageimport.cpp
@@ -114,6 +115,7 @@ add_executable(plasma-graphmail-linux
     app/conversationmodel.cpp
     app/daemonclient.cpp
     app/eventdialog.cpp
+    app/eventattachments.cpp
     app/foldermodel.cpp
     app/icsdialog.cpp
     app/mailboxesdialog.cpp

@@ -63,7 +63,9 @@ public:
     void todoList(const QString &account, const QString &mailbox, const QString &action, qint64 list, const QString &name);
     void taskStep(const QString &account, const QString &mailbox, qint64 task, const QString &action, const QString &stepId, const QString &json);
     // schedule, rooms or meetingEvent; `done` gets the JSON, empty when it failed
-    void query(const QString &account, const QString &mailbox, const QString &kind, const QString &json, QObject *context, const std::function<void(const QString &)> &done);
+    // (a download, such as an appointment's attachment, waits longer than the usual 30 s)
+    void query(const QString &account, const QString &mailbox, const QString &kind, const QString &json, QObject *context, const std::function<void(const QString &)> &done,
+               int timeoutMs = 30000);
     // A message read whole from Graph; `done` gets its JSON, empty when that failed or timed out
     // Another mailbox (docs/PHASE7.md): done gets the daemon's JSON answer (MailboxAccess), or
     // an empty string when the daemon did not answer

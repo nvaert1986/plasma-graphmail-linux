@@ -733,6 +733,47 @@ bool Store::setUnsubscribe(qint64 message, const QString &header, bool oneClick)
     return q.exec() || fail(QStringLiteral("setUnsubscribe"), q.lastError().text());
 }
 
+bool Store::setItemType(qint64 message, int type)
+{
+    QSqlQuery q(m_db);
+    q.prepare(QStringLiteral("UPDATE messages SET item_type = ? WHERE id = ? AND item_type <> ?"));
+    q.addBindValue(type);
+    q.addBindValue(message);
+    q.addBindValue(type);
+    return q.exec() || fail(QStringLiteral("setItemType"), q.lastError().text());
+}
+
+int Store::setItemTypes(const QHash<QString, int> &types, QSet<qint64> *folders)
+{
+    int changed = 0;
+    const bool ok = inTransaction([&] {
+        QSqlQuery find(m_db);
+        find.prepare(QStringLiteral("SELECT id, folder, item_type FROM messages WHERE graph_id = ?"));
+        QSqlQuery update(m_db);
+        update.prepare(QStringLiteral("UPDATE messages SET item_type = ? WHERE id = ?"));
+        for (auto it = types.cbegin(); it != types.cend(); ++it) {
+            find.addBindValue(it.key());
+            if (!find.exec()) {
+                return fail(QStringLiteral("setItemTypes"), find.lastError().text());
+            }
+            if (!find.next() || find.value(2).toInt() == it.value()) {
+                continue;
+            }
+            update.addBindValue(it.value());
+            update.addBindValue(find.value(0).toLongLong());
+            if (!update.exec()) {
+                return fail(QStringLiteral("setItemTypes"), update.lastError().text());
+            }
+            ++changed;
+            if (folders) {
+                folders->insert(find.value(1).toLongLong());
+            }
+        }
+        return true;
+    });
+    return ok ? changed : 0;
+}
+
 bool Store::setReadReceiptRequested(qint64 message, bool requested)
 {
     QSqlQuery q(m_db);

@@ -34,6 +34,7 @@ class DaemonClient;
 class MailboxSet;
 class RecipientEdit;
 class SchedulingStrip;
+class EventAttachments;
 
 struct EventEditRequest {
     // A new event: the calendar and the times picked in the view
@@ -95,6 +96,8 @@ public:
     void setTestZones(const QByteArray &start, const QByteArray &end);
     // Tests: the calendar of this mailbox (its default one) for a new event
     void selectCalendarForTests(const QString &mailboxKey);
+    // The attachments of the appointment opened (0.14.6)
+    EventAttachments *attachmentsForTests() const;
     void saveNow();
 
     // Showing a dialog gives its focus widget a Tab focus, which selects a line edit's text: a
@@ -173,6 +176,7 @@ private:
     QCheckBox *m_hideAttendees;
     QTextEdit *m_description;
     SchedulingStrip *m_schedule;
+    EventAttachments *m_attachments;
     QLabel *m_responseLabel;
     QWidget *m_responseRow;
     QPushButton *m_join;

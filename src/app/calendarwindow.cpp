@@ -640,19 +640,27 @@ void CalendarWindow::markSpan()
     }
 }
 
-QString CalendarWindow::pickerDragForTests(int fromDay, int toDay)
+QString CalendarWindow::pickerDragForTests(const QString &fromDay, const QString &toDay)
 {
     QAbstractItemView *days = m_picker->findChild<QAbstractItemView *>();
     if (!days) {
         return QStringLiteral("no picker");
     }
-    // The cell of a day number in the middle rows (where every number is of the month shown)
-    const auto cell = [days](int day) {
+    // The cell of a day number: "12" a day of the month shown, "p30" a grey day of the month
+    // before (first row), "n2" one of the month after (last rows)
+    const auto cell = [days](const QString &spec) {
         const QAbstractItemModel *model = days->model();
-        for (int row = 2; row < model->rowCount() - 1; ++row) {
+        const bool before = spec.startsWith(QLatin1Char('p'));
+        const bool after = spec.startsWith(QLatin1Char('n'));
+        const int day = (before || after ? spec.mid(1) : spec).toInt();
+        for (int row = 1; row < model->rowCount(); ++row) {
             for (int column = 0; column < model->columnCount(); ++column) {
                 const QModelIndex index = model->index(row, column);
-                if (index.data().toInt() == day) {
+                const int number = index.data().toInt();
+                // The first row can hold days of both months, the last rows too
+                const bool early = row == 1 && number > 20;
+                const bool late = row >= model->rowCount() - 2 && number < 15;
+                if (number == day && early == before && late == after) {
                     return days->visualRect(index).center();
                 }
             }
@@ -661,16 +669,32 @@ QString CalendarWindow::pickerDragForTests(int fromDay, int toDay)
     };
     const QPoint from = cell(fromDay);
     const QPoint to = cell(toDay);
-    QMouseEvent press(QEvent::MouseButtonPress, from, days->viewport()->mapToGlobal(from), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
-    QCoreApplication::sendEvent(days->viewport(), &press);
-    QCoreApplication::processEvents();
-    QMouseEvent move(QEvent::MouseMove, to, days->viewport()->mapToGlobal(to), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
-    QCoreApplication::sendEvent(days->viewport(), &move);
-    QMouseEvent release(QEvent::MouseButtonRelease, to, days->viewport()->mapToGlobal(to), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
-    QCoreApplication::sendEvent(days->viewport(), &release);
-    QCoreApplication::processEvents();
+    if (from.isNull() || to.isNull()) {
+        return QStringLiteral("no such day in the picker on %1-%2").arg(m_picker->yearShown()).arg(m_picker->monthShown());
+    }
+    const auto send = [days](QEvent::Type type, const QPoint &at, Qt::MouseButton button, Qt::MouseButtons buttons) {
+        QMouseEvent event(type, at, days->viewport()->mapToGlobal(at), button, buttons, Qt::NoModifier);
+        QCoreApplication::sendEvent(days->viewport(), &event);
+        QCoreApplication::processEvents();
+    };
+    send(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
+    // Through the cells on the way, as a hand does: every move shows the span so far
+    constexpr int steps = 8;
+    for (int i = 1; i <= steps; ++i) {
+        send(QEvent::MouseMove, from + (to - from) * i / steps, Qt::NoButton, Qt::LeftButton);
+    }
+    // A few more moves on the last cell: the hand does not stand still either
+    for (int i = 0; i < 4; ++i) {
+        send(QEvent::MouseMove, to + QPoint(i % 2, 0), Qt::NoButton, Qt::LeftButton);
+    }
+    send(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
     const auto [first, last] = range();
-    return QStringLiteral("%1 - %2, %3").arg(first.toString(Qt::ISODate), last.toString(Qt::ISODate), m_stack->currentWidget() == m_month ? QStringLiteral("weeks") : QStringLiteral("days"));
+    return QStringLiteral("%1 - %2, %3, picker on %4-%5")
+        .arg(first.toString(Qt::ISODate),
+             last.toString(Qt::ISODate),
+             m_stack->currentWidget() == m_month ? QStringLiteral("weeks") : QStringLiteral("days"))
+        .arg(m_picker->yearShown())
+        .arg(m_picker->monthShown(), 2, 10, QLatin1Char('0'));
 }
 
 QDate CalendarWindow::pickerDateAt(const QPoint &pos) const
@@ -705,15 +729,18 @@ bool CalendarWindow::eventFilter(QObject *watched, QEvent *event)
             showSpan(m_pickAnchor, over);
         }
     } else if (event->type() == QEvent::MouseButtonRelease && m_pickerPressed) {
-        m_pickerPressed = false;
         const QDate over = pickerDateAt(mouse->position().toPoint());
-        if (m_pickAnchor.isValid() && over.isValid() && over != m_pickAnchor) {
+        const bool span = m_pickAnchor.isValid() && over.isValid() && over != m_pickAnchor;
+        if (span) {
+            // Still pressed here: the picker stays on the month the days were dragged in
             showSpan(m_pickAnchor, over);
-            m_pickAnchor = QDate();
+        }
+        m_pickerPressed = false;
+        m_pickAnchor = QDate();
+        if (span) {
             // Not to the picker: it would select the single day released on
             return true;
         }
-        m_pickAnchor = QDate();
     }
     return KXmlGuiWindow::eventFilter(watched, event);
 }
@@ -751,7 +778,15 @@ void CalendarWindow::refresh()
     currentView()->setEvents(first, last, events);
     fetchFreeBusy(first, last);
     m_picker->blockSignals(true);
+    const int shownYear = m_picker->yearShown();
+    const int shownMonth = m_picker->monthShown();
     m_picker->setSelectedDate(m_date);
+    // During a drag in the picker its page stays put: the selected day can be a grey day of the
+    // month before, and turning the page would put other dates under the mouse (each move would
+    // then turn another month)
+    if (m_pickerPressed) {
+        m_picker->setCurrentPage(shownYear, shownMonth);
+    }
     m_picker->blockSignals(false);
     markSpan();
     QString title;

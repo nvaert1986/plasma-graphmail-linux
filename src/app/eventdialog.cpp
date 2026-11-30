@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "eventdialog.h"
+#include "eventattachments.h"
+#include "attachmentstrip.h"
 #include "mailview.h"
 #include "accesstext.h"
 #include "calendaroptions.h"
@@ -245,6 +247,7 @@ EventDialog::EventDialog(MailboxSet *mailboxes, DaemonClient *daemon, CalendarDa
     , m_hideAttendees(new QCheckBox(i18nc("@option:check", "Hide attendee list"), this))
     , m_description(new QTextEdit(this))
     , m_schedule(new SchedulingStrip(this))
+    , m_attachments(new EventAttachments(mailboxes, daemon, this))
     , m_responseLabel(new QLabel(this))
     , m_responseRow(new QWidget(this))
     , m_join(new QPushButton(QIcon::fromTheme(QStringLiteral("call-start")), i18nc("@action:button", "Join Teams Meeting"), this))
@@ -413,6 +416,8 @@ EventDialog::EventDialog(MailboxSet *mailboxes, DaemonClient *daemon, CalendarDa
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(m_responseRow);
     layout->addLayout(form);
+    // Above the text, as in Outlook (hidden without attachments)
+    layout->addWidget(m_attachments->strip());
     layout->addWidget(m_description, 1);
     new LinkClicks(m_description);
     m_day = new TimeGridView(this);
@@ -470,6 +475,12 @@ EventDialog::EventDialog(MailboxSet *mailboxes, DaemonClient *daemon, CalendarDa
 
     if (m_request.event) {
         fillFromEvent(*m_request.event);
+        // The cache only knows whether it has attachments (not every event says): the list comes
+        // from Microsoft 365
+        const QJsonValue has = m_request.event->json.value(QLatin1String("hasAttachments"));
+        if (has.isUndefined() || has.toBool()) {
+            m_attachments->load(m_request.event->mailboxKey, m_request.event->id);
+        }
     } else {
         const QString wanted = m_request.mailboxKey + QLatin1Char('|') + QString::number(m_request.calendar);
         m_calendar->setCurrentIndex(std::max(0, m_calendar->findData(wanted)));
@@ -1141,6 +1152,11 @@ void EventDialog::setTestRoom(const QString &name, const QString &address)
 void EventDialog::setTestAllDay(bool allDay)
 {
     m_allDay->setChecked(allDay);
+}
+
+EventAttachments *EventDialog::attachmentsForTests() const
+{
+    return m_attachments;
 }
 
 void EventDialog::selectCalendarForTests(const QString &mailboxKey)

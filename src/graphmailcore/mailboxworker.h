@@ -59,6 +59,9 @@ struct MailboxConfig {
     bool mail = true;
     bool calendar = true;
     bool contacts = true;
+    // The first check of the cached messages' kinds (ItemTypeCheck) waits this long after start,
+    // so the folders' own syncs go first
+    int typeCheckDelaySeconds = 120;
 };
 
 // Syncs one mailbox (docs/PHASE2.md sections 1 and 4). Lives in its own thread: start() there
@@ -213,6 +216,11 @@ private:
     void checkOverdueReminders(bool dismiss);
     // The own mailbox: the people the user mails most (/me/people), for address completion
     void fetchPeople();
+    // 0.14.6: Microsoft 365's kind of the cached messages read again (ItemTypeCheck): the whole
+    // mailbox once (meta itemTypesChecked), then the mail of the last week every 6 hours
+    void checkItemTypes(qint64 t);
+    bool m_checkingTypes = false;
+    qint64 m_nextTypeCheck = 0;
     qint64 now() const;
 
     MailboxConfig m_config;

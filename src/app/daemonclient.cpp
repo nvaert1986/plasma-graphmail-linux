@@ -241,11 +241,12 @@ void DaemonClient::taskStep(const QString &account, const QString &mailbox, qint
     call(QStringLiteral("TaskStep"), {account, mailbox, qlonglong(task), action, stepId, json});
 }
 
-void DaemonClient::query(const QString &account, const QString &mailbox, const QString &kind, const QString &json, QObject *context, const std::function<void(const QString &)> &done)
+void DaemonClient::query(const QString &account, const QString &mailbox, const QString &kind, const QString &json, QObject *context, const std::function<void(const QString &)> &done,
+                         int timeoutMs)
 {
     QDBusMessage call = QDBusMessage::createMethodCall(service(), QString::fromLatin1(path), service(), QStringLiteral("Query"));
     call.setArguments({account, mailbox, kind, json});
-    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call, 30000), context);
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call, timeoutMs), context);
     connect(watcher, &QDBusPendingCallWatcher::finished, context, [done](QDBusPendingCallWatcher *w) {
         w->deleteLater();
         const QDBusPendingReply<QString> reply = *w;

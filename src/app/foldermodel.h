@@ -84,7 +84,11 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     Qt::ItemFlags flags(const QModelIndex &index) const override;
     QStringList mimeTypes() const override;
+    QMimeData *mimeData(const QModelIndexList &indexes) const override;
+    Qt::DropActions supportedDragActions() const override;
     Qt::DropActions supportedDropActions() const override;
+    // A folder dragged in the folder pane (0.14.6): "<mailbox key>\n<folder row id>"
+    static QString folderMimeType();
     bool canDropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) const override;
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
@@ -93,6 +97,8 @@ Q_SIGNALS:
     void moveRequested(const QString &mailboxKey, qint64 folder, const QList<qint64> &messages);
     // .msg or .eml files dropped on a mail folder: an import
     void filesDropped(const QString &mailboxKey, qint64 folder, const QStringList &files);
+    // A folder dropped on another folder of its mailbox (target 0: the mailbox, its top level)
+    void folderMoveRequested(const QString &mailboxKey, qint64 folder, qint64 target);
 
 private:
     struct Node {
@@ -116,6 +122,11 @@ private:
     QModelIndex indexOf(Node *node) const;
     void sortChildren(Node *node);
     Node *findNode(Node *node, const std::function<bool(const Node *)> &match) const;
+    // A folder of the tree (not its copy under Favorites)
+    Node *folderNode(const QString &mailboxKey, qint64 folder) const;
+    // Where a dragged folder may go: a folder of the same mailbox outside its own subtree, or the
+    // mailbox itself; not where it is already
+    bool canMoveFolderTo(const QMimeData *data, const Node *target) const;
 
     MailboxSet *m_mailboxes;
     Node m_root;

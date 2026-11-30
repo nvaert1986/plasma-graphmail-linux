@@ -49,7 +49,7 @@ public:
     // Tests: drag over a time in the week grid, then click or double click in it; logged
     void mouseForTests(const QString &script);
     // Drags in the date picker from one day of the month shown to another; gives the range shown
-    QString pickerDragForTests(int fromDay, int toDay);
+    QString pickerDragForTests(const QString &fromDay, const QString &toDay);
     enum class Mode { Day, WorkWeek, Week, Month, Agenda };
 
     CalendarWindow(MailboxSet *mailboxes, DaemonClient *daemon, QWidget *parent = nullptr);

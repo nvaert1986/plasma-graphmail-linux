@@ -4,6 +4,33 @@ All notable changes to Graph Mail (plasma-graphmail-linux). The suite's apps sha
 (0.14 with plasma-graphcore-linux 0.14); the third number counts fixes. Fixes for a series go on its
 branch (`0.14`).
 
+## 0.14.6 (2026-11-30)
+
+**Added**
+- Attachments of appointments, as in Outlook: a paperclip in front of the title in the calendar
+  views, and the attachments listed in the appointment's window (above the text), to open, preview
+  or save (also into OneDrive or SharePoint, and Save All). An attached Outlook item opens in the
+  mail viewer, an .ics file with Add to Calendar. A link to a file in OneDrive or SharePoint is
+  listed but has no content to download; the message says to follow it in Outlook on the web.
+  Adding attachments to an appointment is not possible yet.
+- Folders can be moved by dragging, as in Outlook: onto another folder to move it inside, or onto
+  the mailbox's name to make it a top-level folder. Like Move Folder, within one mailbox only, and
+  Outlook's own folders (Inbox, Sent Items, ...) keep their place.
+
+**Fixed**
+- Dragging over days in the calendar's month picker that started or ended on a grey day of the
+  month before or after made the picker race through the months. The picker now stays on its month
+  while the mouse button is down.
+- Some invitations showed as normal mail, without the meeting bar (Accept, Tentative, Decline):
+  the cache kept the kind of message it saw first and never asked again, and mail cached before
+  2026-11-11 had no kind at all. The daemon now checks the kinds of all cached mail once (a light
+  listing of ids), then the last week's mail every 6 hours; opening a message also brings its
+  kind. When the meeting of an invitation cannot be loaded, the bar says so (with Try Again)
+  instead of leaving the invitation looking like normal mail, and the log has the reason.
+- Dropping mail on the line between two folders moved it into their parent folder (from the Inbox
+  onto the line between two of its subfolders: nothing seemed to happen). Mail now drops onto the
+  folder under the mouse only, and the line between folders no longer appears.
+
 ## 0.14.5 (2026-11-24)
 
 **Added**

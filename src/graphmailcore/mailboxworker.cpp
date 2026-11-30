@@ -16,6 +16,7 @@
 #include "operationqueue.h"
 #include "eventqueue.h"
 #include "itemqueue.h"
+#include "itemtypecheck.h"
 #include "outboxengine.h"
 #include "reminders.h"
 #include "searchquery.h"
@@ -50,6 +51,10 @@ constexpr qint64 noAccessRetryMs = 3600 * 1000;
 constexpr qint64 maintenanceIntervalMs = 24LL * 3600 * 1000;
 constexpr qint64 statusIntervalMs = 2000;
 constexpr qint64 peopleIntervalMs = 24LL * 3600 * 1000;
+constexpr qint64 typeCheckIntervalMs = 6LL * 3600 * 1000;
+constexpr qint64 typeCheckWindowMs = 7LL * 24 * 3600 * 1000;
+// After a network error the check is tried again sooner
+constexpr qint64 typeCheckRetryMs = 15LL * 60 * 1000;
 
 qint64 localMidnight(const QDate &date)
 {
@@ -117,6 +122,7 @@ void MailboxWorker::start()
     m_store->setMeta(QStringLiteral("account"), m_config.account);
     m_store->setMeta(QStringLiteral("mailbox"), m_config.mailbox);
     m_store->setMeta(QStringLiteral("root"), m_config.root);
+    m_nextTypeCheck = now() + qint64(m_config.typeCheckDelaySeconds) * 1000;
     m_blobs = std::make_unique<BlobStore>(m_config.cacheDir + QStringLiteral("/blobs"));
 
     m_client = new GraphCore::GraphClient(m_tokens, this);
@@ -566,6 +572,9 @@ void MailboxWorker::tick()
     if (m_config.mailbox == QLatin1String("me") && t >= m_nextPeople && treeKnown) {
         m_nextPeople = t + peopleIntervalMs;
         fetchPeople();
+    }
+    if (m_config.mail && treeKnown && !m_noAccess && m_pausedUntil == 0 && !m_checkingTypes && t >= m_nextTypeCheck) {
+        checkItemTypes(t);
     }
     // A long chain (the recent window of a big folder) runs for minutes before it finishes: keep
     // the counts in the status moving meanwhile (publishStatus() limits this to every 2 s)
@@ -1096,6 +1105,33 @@ void MailboxWorker::fetchPeople()
     });
 }
 
+void MailboxWorker::checkItemTypes(qint64 t)
+{
+    const bool whole = m_store->meta(QStringLiteral("itemTypesChecked")).isEmpty();
+    m_nextTypeCheck = t + typeCheckIntervalMs;
+    m_checkingTypes = true;
+    auto *check = new ItemTypeCheck(&m_ctx, this);
+    check->run(whole ? 0 : t - typeCheckWindowMs, [this, check, whole](const ItemTypeCheck::Result &result) {
+        check->deleteLater();
+        m_checkingTypes = false;
+        if (!result.ok) {
+            qCInfo(GRAPHMAIL).noquote() << "The kinds of the messages were not checked:" << result.error;
+            if (result.networkError) {
+                m_nextTypeCheck = now() + typeCheckRetryMs;
+            }
+            return;
+        }
+        if (whole) {
+            m_store->setMeta(QStringLiteral("itemTypesChecked"), QStringLiteral("1"));
+        }
+        if (result.corrected > 0) {
+            qCInfo(GRAPHMAIL) << "Corrected the kind (mail, meeting request, response, update) of" << result.corrected << "of" << result.checked << "messages";
+            for (const qint64 folder : result.folders) {
+                Q_EMIT collectionChanged(m_config.account, m_config.mailbox, QStringLiteral("folder:%1").arg(folder), 1);
+            }
+        }
+    });
+}
 
 void MailboxWorker::calendarChanged(bool syncSoon)
 {
@@ -1488,6 +1524,77 @@ void MailboxWorker::query(quint64 request, const QString &kind, const QString &j
             return;
         }
         spec.pathOrUrl = m_ctx.root + QStringLiteral("/messages/") + m->graphId + QStringLiteral("/$value");
+        spec.sink = file.get();
+        spec.maxAttempts = 2;
+        GraphCore::GraphRequest *r = m_client->start(spec);
+        connect(r, &GraphCore::GraphRequest::finished, this, [this, r, request, file] {
+            const GraphCore::GraphResponse response = r->response();
+            r->deleteLater();
+            const qint64 bytes = file->size();
+            file->close();
+            if (!response.ok()) {
+                file->remove();
+            }
+            const QJsonObject answer{{QStringLiteral("ok"), response.ok()},
+                                     {QStringLiteral("problem"), accessProblem(response)},
+                                     {QStringLiteral("detail"), response.ok() ? QString() : response.userMessage()},
+                                     {QStringLiteral("bytes"), bytes}};
+            Q_EMIT queryAnswered(request, QString::fromUtf8(QJsonDocument(answer).toJson(QJsonDocument::Compact)));
+        });
+        return;
+    } else if (kind == QLatin1String("eventAttachments") || kind == QLatin1String("eventAttachmentFile")) {
+        // An appointment's attachments (0.14.6), asked for when it is opened; the cache keeps only
+        // Graph's hasAttachments. "eventAttachments" {"event"} answers {"ok", "problem", "detail",
+        // "attachments": [{"id", "name", "contentType", "size", "isInline", "kind"}]}, kind being
+        // file, item (an Outlook item, its content comes as MIME) or reference (a link, no content).
+        // "eventAttachmentFile" {"event", "attachment", "file"} writes one's content into "file"
+        // and answers {"ok", "problem", "detail", "bytes"}.
+        const std::optional<EventRow> e = m_store ? m_store->event(args.value(QLatin1String("event")).toInteger()) : std::nullopt;
+        if (!e) {
+            Q_EMIT queryAnswered(request, QStringLiteral("{\"ok\":false,\"problem\":\"error\"}"));
+            return;
+        }
+        // Through its calendar: also right for a calendar someone shared with this mailbox
+        const std::optional<CalendarRow> calendar = m_store->calendar(e->calendar);
+        QString path = m_ctx.root + QStringLiteral("/events/") + e->graphId + QStringLiteral("/attachments");
+        if (calendar && !calendar->graphId.isEmpty()) {
+            path = m_ctx.root + QStringLiteral("/calendars/") + calendar->graphId + QStringLiteral("/events/") + e->graphId + QStringLiteral("/attachments");
+        }
+        if (kind == QLatin1String("eventAttachments")) {
+            spec.pathOrUrl = path + QStringLiteral("?$select=id,name,contentType,size,isInline");
+            GraphCore::GraphRequest *r = m_client->start(spec);
+            connect(r, &GraphCore::GraphRequest::finished, this, [this, r, request] {
+                const GraphCore::GraphResponse response = r->response();
+                r->deleteLater();
+                QJsonArray list;
+                for (const QJsonValue &v : response.json().value(QLatin1String("value")).toArray()) {
+                    const QJsonObject a = v.toObject();
+                    const QString type = a.value(QLatin1String("@odata.type")).toString();
+                    const QString sort = type.endsWith(QLatin1String("itemAttachment"))  ? QStringLiteral("item")
+                        : type.endsWith(QLatin1String("referenceAttachment"))           ? QStringLiteral("reference")
+                                                                                         : QStringLiteral("file");
+                    list.append(QJsonObject{{QStringLiteral("id"), a.value(QLatin1String("id"))},
+                                            {QStringLiteral("name"), a.value(QLatin1String("name"))},
+                                            {QStringLiteral("contentType"), a.value(QLatin1String("contentType"))},
+                                            {QStringLiteral("size"), a.value(QLatin1String("size"))},
+                                            {QStringLiteral("isInline"), a.value(QLatin1String("isInline")).toBool()},
+                                            {QStringLiteral("kind"), sort}});
+                }
+                const QJsonObject answer{{QStringLiteral("ok"), response.ok()},
+                                         {QStringLiteral("problem"), accessProblem(response)},
+                                         {QStringLiteral("detail"), response.ok() ? QString() : response.userMessage()},
+                                         {QStringLiteral("attachments"), list}};
+                Q_EMIT queryAnswered(request, QString::fromUtf8(QJsonDocument(answer).toJson(QJsonDocument::Compact)));
+            });
+            return;
+        }
+        auto file = std::make_shared<QFile>(args.value(QLatin1String("file")).toString());
+        const QString attachment = args.value(QLatin1String("attachment")).toString();
+        if (attachment.isEmpty() || !file->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            Q_EMIT queryAnswered(request, QStringLiteral("{\"ok\":false,\"problem\":\"error\"}"));
+            return;
+        }
+        spec.pathOrUrl = path + QLatin1Char('/') + attachment + QStringLiteral("/$value");
         spec.sink = file.get();
         spec.maxAttempts = 2;
         GraphCore::GraphRequest *r = m_client->start(spec);
@@ -1991,9 +2098,12 @@ void MailboxWorker::query(quint64 request, const QString &kind, const QString &j
         return;
     }
     GraphCore::GraphRequest *r = m_client->start(spec);
-    connect(r, &GraphCore::GraphRequest::finished, this, [this, r, request] {
+    connect(r, &GraphCore::GraphRequest::finished, this, [this, r, request, kind] {
         const GraphCore::GraphResponse response = r->response();
         r->deleteLater();
+        if (!response.ok() && kind == QLatin1String("meetingEvent")) {
+            qCWarning(GRAPHMAIL).noquote() << "The meeting of an invitation could not be loaded:" << response.describe();
+        }
         Q_EMIT queryAnswered(request, response.ok() ? QString::fromUtf8(response.body) : QString());
     });
 }

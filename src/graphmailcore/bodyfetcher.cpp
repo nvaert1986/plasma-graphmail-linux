@@ -246,6 +246,9 @@ void BodyFetcher::fetch(qint64 message, const QString &graphId, bool urgent)
             return;
         }
         storeUnsubscribe(message, json);
+        // The kind as Microsoft 365 has it now (0.14.6): an invitation the cache took for normal
+        // mail shows its meeting bar once opened
+        m_ctx->store->setItemType(message, Mapper::messageItemType(json));
         // Graph's hasAttachments is false when a message only has inline images (a logo in a
         // signature): a cid: reference in the body is the other reason to list the attachments
         if (json.value(QLatin1String("hasAttachments")).toBool() || content.contains("cid:")) {

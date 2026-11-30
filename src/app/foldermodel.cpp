@@ -431,15 +431,72 @@ int FolderModel::columnCount(const QModelIndex &) const
 Qt::ItemFlags FolderModel::flags(const QModelIndex &index) const
 {
     Qt::ItemFlags flags = QAbstractItemModel::flags(index);
-    if (index.isValid() && !nodeFor(index)->isMailbox) {
-        flags |= Qt::ItemIsDropEnabled;
+    if (!index.isValid()) {
+        return flags;
+    }
+    const Node *node = nodeFor(index);
+    // The mailbox takes dragged folders (to its top level); messages are refused there
+    flags |= Qt::ItemIsDropEnabled;
+    // A folder moves by dragging like Move Folder: Outlook's own folders keep their place
+    if (!node->isMailbox && node->folder != 0 && !node->favorite && node->filter.isEmpty() && node->wellKnown.isEmpty()) {
+        flags |= Qt::ItemIsDragEnabled;
     }
     return flags;
 }
 
 QStringList FolderModel::mimeTypes() const
 {
-    return {MessageListModel::mimeType(), QStringLiteral("text/uri-list")};
+    return {MessageListModel::mimeType(), folderMimeType(), QStringLiteral("text/uri-list")};
+}
+
+QString FolderModel::folderMimeType()
+{
+    return QStringLiteral("application/x-graphmail-folder");
+}
+
+QMimeData *FolderModel::mimeData(const QModelIndexList &indexes) const
+{
+    if (indexes.size() != 1 || !(flags(indexes.constFirst()) & Qt::ItemIsDragEnabled)) {
+        return nullptr;
+    }
+    const Node *node = nodeFor(indexes.constFirst());
+    auto *data = new QMimeData;
+    data->setData(folderMimeType(), QString(node->mailboxKey + QLatin1Char('\n') + QString::number(node->folder)).toUtf8());
+    return data;
+}
+
+Qt::DropActions FolderModel::supportedDragActions() const
+{
+    return Qt::MoveAction;
+}
+
+FolderModel::Node *FolderModel::folderNode(const QString &mailboxKey, qint64 folder) const
+{
+    return findNode(const_cast<Node *>(&m_root), [&](const Node *n) {
+        return !n->isMailbox && !n->favorite && n->mailboxKey == mailboxKey && n->folder == folder;
+    });
+}
+
+bool FolderModel::canMoveFolderTo(const QMimeData *data, const Node *target) const
+{
+    const QString text = QString::fromUtf8(data->data(folderMimeType()));
+    const QString key = text.section(QLatin1Char('\n'), 0, 0);
+    const qint64 folder = text.section(QLatin1Char('\n'), 1).toLongLong();
+    const Node *dragged = folderNode(key, folder);
+    if (!dragged || target->mailboxKey != key || target->favorite || !target->filter.isEmpty() || (!target->isMailbox && target->folder == 0)) {
+        return false;
+    }
+    // Already there: nothing to move
+    if (dragged->parent == target) {
+        return false;
+    }
+    // Not into itself or one of its own subfolders
+    for (const Node *up = target; up; up = up->parent) {
+        if (up == dragged) {
+            return false;
+        }
+    }
+    return true;
 }
 
 Qt::DropActions FolderModel::supportedDropActions() const
@@ -461,10 +518,14 @@ QStringList FolderModel::messageFiles(const QMimeData *data)
     return files;
 }
 
-bool FolderModel::canDropMimeData(const QMimeData *data, Qt::DropAction, int, int, const QModelIndex &parent) const
+bool FolderModel::canDropMimeData(const QMimeData *data, Qt::DropAction, int row, int column, const QModelIndex &parent) const
 {
-    if (!parent.isValid()) {
+    // Onto a folder only: a row means between two folders, which would be their parent
+    if (!parent.isValid() || row != -1 || column != -1) {
         return false;
+    }
+    if (data->hasFormat(folderMimeType())) {
+        return canMoveFolderTo(data, nodeFor(parent));
     }
     if (data->hasUrls() && !data->hasFormat(MessageListModel::mimeType())) {
         // Message files go into any mail folder (an import, docs/PHASE9B.md)
@@ -483,6 +544,13 @@ bool FolderModel::canDropMimeData(const QMimeData *data, Qt::DropAction, int, in
 bool FolderModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
 {
     if (!canDropMimeData(data, action, row, column, parent)) {
+        return false;
+    }
+    if (data->hasFormat(folderMimeType())) {
+        const Node *node = nodeFor(parent);
+        const qint64 folder = QString::fromUtf8(data->data(folderMimeType())).section(QLatin1Char('\n'), 1).toLongLong();
+        Q_EMIT folderMoveRequested(node->mailboxKey, folder, node->isMailbox ? 0 : node->folder);
+        // The tree changes through the daemon, not through this drop
         return false;
     }
     if (data->hasUrls() && !data->hasFormat(MessageListModel::mimeType())) {
