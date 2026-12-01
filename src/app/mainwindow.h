@@ -49,6 +49,7 @@ class DaemonClient;
 class FolderModel;
 class MailboxSet;
 class MessageListModel;
+struct ShownHit;
 class CalendarWindow;
 class ContactsWindow;
 class MailboxesDialog;
@@ -105,6 +106,9 @@ public:
     // "ccme", "received:<0-4>", "between:<from date>:<to date>", "<field>:<text>" for from, to,
     // cc, subject, body, attachment, "category:<name>") and search
     void filterForTests(const QStringList &filters, const QString &scope);
+    // Tests (0.14.7): after filterForTests, "scope:<folder|mailbox|all>" as chosen by the user,
+    // "folder:<well-known name>" clicked, "clear" (the clear button), "undo-read"; each logged
+    void filterStepsForTests(const QStringList &steps);
     // Tests: type this in the search field with this scope ("folder", "mailbox", "all")
     void searchForTests(const QString &text, const QString &scope);
     // View > Waiting to Be Sent (docs/PHASE8.md)
@@ -368,7 +372,12 @@ private:
         QString mailboxKey;
         // Message and the folder it was in
         QList<QPair<qint64, qint64>> moves;
+        // Message and whether it was read before (0.14.7: Mark as Read/Unread, also the automatic one)
+        QList<QPair<qint64, bool>> reads;
     };
+    void pushUndo(const UndoStep &step);
+    // Ctrl+Z puts these messages back to read or unread as they were
+    void rememberReadForUndo(const QString &mailboxKey, const QList<qint64> &messages, bool read);
     QList<UndoStep> m_undoSteps;
     QAction *m_undoAction = nullptr;
     void undoLast();
@@ -451,6 +460,17 @@ private:
     QTimer m_onlineTimer;
     quint64 m_searchRun = 0;
     std::shared_ptr<QHash<QString, QList<qint64>>> m_onlineHits;
+    // What a search or filter list showed, per mailbox: message -> (folder, rank). A message that
+    // stops matching (read in the Unread list) stays until the search runs again, as in Outlook
+    // (0.14.7: it left the list at once, and the next one was selected and marked read too)
+    std::shared_ptr<QHash<QString, QHash<qint64, ShownHit>>> m_shownHits;
+    // A folder clicked while filters are on filters that folder: the scope box says Current Folder
+    // until the filters are cleared, without changing the saved scope (0.14.7)
+    bool m_scopeForFolder = false;
+    void restoreSavedScope();
+    // The user picked a scope: saved, and the search or filters run again
+    void scopeChosen();
+    QToolButton *m_clearFiltersButton = nullptr;
     QString m_folderMailboxKey;
     QTimer m_markReadTimer;
     bool m_markReadEnabled = true;

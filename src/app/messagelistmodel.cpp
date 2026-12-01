@@ -3,6 +3,7 @@
 
 #include "messagelistmodel.h"
 #include "messagedrag.h"
+#include "mailboxset.h"
 
 #include <QMimeData>
 
@@ -286,6 +287,88 @@ QMimeData *MessageListModel::mimeData(const QModelIndexList &indexes) const
         }
     }
     return new MessageDragData(key, ids);
+}
+
+QList<SearchHit> searchHits(const MailboxSet *mailboxes,
+                            const SearchQuery &query,
+                            const QList<QPair<QString, QList<qint64>>> &targets,
+                            const QHash<QString, QList<qint64>> &online,
+                            QHash<QString, QHash<qint64, ShownHit>> *shown)
+{
+    QList<SearchHit> hits;
+    QSet<QString> seen;
+    for (const auto &[key, folders] : targets) {
+        const Store *store = mailboxes->store(key);
+        if (!store) {
+            continue;
+        }
+        QList<ListRow> rows = store->search(query, folders, 500);
+        if (const QList<qint64> ids = online.value(key); !ids.isEmpty()) {
+            // Graph matched the words already (also in text the cache does not hold): only
+            // the filters it cannot apply (read, flagged) stay
+            SearchQuery filters = query;
+            filters.words.clear();
+            filters.fields.clear();
+            rows += store->search(filters, folders, 1000, ids);
+        }
+        // Shown before and no longer matching (read in the Unread list, a flag taken off):
+        // they stay while they are in the folder they were shown in
+        QHash<qint64, ShownHit> &before = (*shown)[key];
+        if (!before.isEmpty()) {
+            QSet<qint64> matching;
+            for (const ListRow &row : std::as_const(rows)) {
+                matching.insert(row.id);
+            }
+            QList<qint64> stayed;
+            for (auto it = before.cbegin(); it != before.cend(); ++it) {
+                if (!matching.contains(it.key())) {
+                    stayed.append(it.key());
+                }
+            }
+            if (!stayed.isEmpty()) {
+                const QList<ListRow> kept = store->search(SearchQuery(), folders, int(stayed.size()), stayed);
+                for (ListRow row : kept) {
+                    const ShownHit was = before.value(row.id);
+                    if (row.folder == was.folder) {
+                        row.rank = was.rank;
+                        rows.append(row);
+                    }
+                }
+            }
+        }
+        QHash<qint64, QString> folderNames;
+        for (const ListRow &row : std::as_const(rows)) {
+            const QString id = key + QLatin1Char('/') + QString::number(row.id);
+            if (seen.contains(id)) {
+                continue;
+            }
+            seen.insert(id);
+            if (!folderNames.contains(row.folder)) {
+                const std::optional<FolderRow> folder = store->folder(row.folder);
+                folderNames.insert(row.folder, folder ? folder->name : QString());
+            }
+            hits.append({key, row, folderNames.value(row.folder)});
+        }
+    }
+    std::stable_sort(hits.begin(), hits.end(), [&query](const SearchHit &a, const SearchHit &b) {
+        // Best match: ranked rows first, best first (bm25: lower is better); Graph's own hits,
+        // which the cache could not rank, after them by date
+        if (query.bestMatch && a.row.rank != b.row.rank) {
+            if (a.row.rank == 0 || b.row.rank == 0) {
+                return b.row.rank == 0;
+            }
+            return a.row.rank < b.row.rank;
+        }
+        return a.row.received != b.row.received ? a.row.received > b.row.received : a.row.id > b.row.id;
+    });
+    if (hits.size() > 1000) {
+        hits.resize(1000);
+    }
+    // What the list shows now stays in it, also when it stops matching
+    for (const SearchHit &hit : std::as_const(hits)) {
+        (*shown)[hit.mailboxKey].insert(hit.row.id, {hit.row.folder, hit.row.rank});
+    }
+    return hits;
 }
 
 }

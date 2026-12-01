@@ -286,6 +286,7 @@ int main(int argc, char **argv)
         {QStringLiteral("search-folder"), i18n("With --screenshot: create, open, change or delete a test search folder, action|name|filter (tests)"), QStringLiteral("spec")},
         {QStringLiteral("search-scope"), i18n("With --search: folder, mailbox or all (tests)"), QStringLiteral("scope")},
         {QStringLiteral("search-filter"), i18n("With --screenshot: tick search filters, comma separated (tests)"), QStringLiteral("filters")},
+        {QStringLiteral("filter-steps"), i18n("With --search-filter: scope:<scope>, folder:<name>, clear, undo-read, comma separated (tests)"), QStringLiteral("steps")},
         {QStringLiteral("offline"), i18n("With --screenshot: open Settings > Offline; days|attachments|free to also save (tests)"), QStringLiteral("spec")},
         {QStringLiteral("updates"), i18n("With --screenshot: open Settings > Updates; \"check\" also presses Check Now; the status is logged (tests)"), QStringLiteral("action")},
         {QStringLiteral("auto-replies"),
@@ -594,6 +595,9 @@ int main(int argc, char **argv)
         }
         if (parser.isSet(QStringLiteral("search-filter"))) {
             window->filterForTests(parser.value(QStringLiteral("search-filter")).split(QLatin1Char(',')), parser.value(QStringLiteral("search-scope")));
+            if (parser.isSet(QStringLiteral("filter-steps"))) {
+                window->filterStepsForTests(parser.value(QStringLiteral("filter-steps")).split(QLatin1Char(',')));
+            }
         }
         if (parser.isSet(QStringLiteral("search"))) {
             window->searchForTests(parser.value(QStringLiteral("search")), parser.value(QStringLiteral("search-scope")));

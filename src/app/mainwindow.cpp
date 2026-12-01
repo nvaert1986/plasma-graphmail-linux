@@ -268,8 +268,15 @@ MainWindow::MainWindow(MailboxSet *mailboxes, DaemonClient *daemon, QWidget *par
         clearFilters();
         search();
     });
+    // Run the search again: messages that no longer match (read in the Unread list) leave it
+    auto *reapply = new QToolButton(m_resultsBar);
+    reapply->setIcon(QIcon::fromTheme(QStringLiteral("view-refresh")));
+    reapply->setAutoRaise(true);
+    reapply->setToolTip(i18nc("@info:tooltip", "Apply the search and filters again: messages that no longer match leave the list"));
+    connect(reapply, &QToolButton::clicked, this, &MainWindow::search);
     resultsLayout->addWidget(m_resultsBusy);
     resultsLayout->addWidget(m_resultsText, 1);
+    resultsLayout->addWidget(reapply);
     resultsLayout->addWidget(exitSearch);
     m_resultsBar->hide();
     // Focused Inbox: Focused and Other over the Inbox, as Outlook's
@@ -388,6 +395,7 @@ MainWindow::MainWindow(MailboxSet *mailboxes, DaemonClient *daemon, QWidget *par
             if (decision == ReadReceipts::Decision::Wait) {
                 m_reading->markReadWhenKnown();
             } else if (decision != ReadReceipts::Decision::Ask) {
+                rememberReadForUndo(m_mailboxKey, {message}, true);
                 m_daemon->markRead(account, mailbox, message, true, decision == ReadReceipts::Decision::Send);
             }
         }
@@ -947,6 +955,17 @@ void MainWindow::setupActions()
     });
     filters->setMenu(filterMenu);
     boxLayout->addWidget(filters);
+    // Shown while filters are on: one click takes them all off (0.14.7)
+    m_clearFiltersButton = new QToolButton(box);
+    m_clearFiltersButton->setIcon(QIcon::fromTheme(QStringLiteral("edit-clear")));
+    m_clearFiltersButton->setAutoRaise(true);
+    m_clearFiltersButton->setToolTip(i18nc("@info:tooltip", "Clear Filters"));
+    m_clearFiltersButton->hide();
+    connect(m_clearFiltersButton, &QToolButton::clicked, this, [this] {
+        clearFilters();
+        search();
+    });
+    boxLayout->addWidget(m_clearFiltersButton);
     boxLayout->addStretch(1);
     m_searchField->setToolTip(i18nc("@info:tooltip",
                                     "Words search everything. Narrow it down with from:, to:, cc:, subject:, body:, hasattachments:yes, isread:no, "
@@ -956,14 +975,7 @@ void MainWindow::setupActions()
     searchAction->setText(i18nc("@action", "Search"));
     searchAction->setDefaultWidget(box);
     actions->addAction(QStringLiteral("search_box"), searchAction);
-    connect(m_searchScope, &QComboBox::activated, this, [this] {
-        KConfigGroup group = KSharedConfig::openConfig(QStringLiteral("graphmailrc"), KConfig::NoGlobals)->group(QStringLiteral("Search"));
-        group.writeEntry("Scope", m_searchScope->currentData().toString());
-        group.sync();
-        if (!m_searchField->text().trimmed().isEmpty()) {
-            search();
-        }
-    });
+    connect(m_searchScope, &QComboBox::activated, this, &MainWindow::scopeChosen);
     // Graph's search after a longer pause: not for every letter typed
     m_onlineTimer.setSingleShot(true);
     m_onlineTimer.setInterval(900);
@@ -2041,6 +2053,7 @@ void MainWindow::search()
     const QString text = m_searchField->text().trimmed();
     m_reading->clear();
     if (text.isEmpty() && !filtersActive()) {
+        restoreSavedScope();
         // Back to the folder the pane shows (a result from another mailbox may have switched)
         if (!m_folderMailboxKey.isEmpty()) {
             m_mailboxKey = m_folderMailboxKey;
@@ -2064,54 +2077,13 @@ void MainWindow::search()
     const QList<QPair<QString, QList<qint64>>> targets = searchTargets();
     m_onlineHits = std::make_shared<QHash<QString, QList<qint64>>>();
     const auto online = m_onlineHits;
+    // A new run starts a new list: what no longer matches leaves it now
+    m_shownHits = std::make_shared<QHash<QString, QHash<qint64, ShownHit>>>();
+    const auto shown = m_shownHits;
     MailboxSet *mailboxes = m_mailboxes;
     // The cache's rows for the query, plus Graph's results once they are in, newest first
-    m_messageModel->setResults([mailboxes, query, targets, online]() {
-        QList<SearchHit> hits;
-        QSet<QString> seen;
-        for (const auto &[key, folders] : targets) {
-            const Store *store = mailboxes->store(key);
-            if (!store) {
-                continue;
-            }
-            QList<ListRow> rows = store->search(query, folders, 500);
-            if (const QList<qint64> ids = online->value(key); !ids.isEmpty()) {
-                // Graph matched the words already (also in text the cache does not hold): only
-                // the filters it cannot apply (read, flagged) stay
-                SearchQuery filters = query;
-                filters.words.clear();
-                filters.fields.clear();
-                rows += store->search(filters, folders, 1000, ids);
-            }
-            QHash<qint64, QString> folderNames;
-            for (const ListRow &row : std::as_const(rows)) {
-                const QString id = key + QLatin1Char('/') + QString::number(row.id);
-                if (seen.contains(id)) {
-                    continue;
-                }
-                seen.insert(id);
-                if (!folderNames.contains(row.folder)) {
-                    const std::optional<FolderRow> folder = store->folder(row.folder);
-                    folderNames.insert(row.folder, folder ? folder->name : QString());
-                }
-                hits.append({key, row, folderNames.value(row.folder)});
-            }
-        }
-        std::stable_sort(hits.begin(), hits.end(), [&query](const SearchHit &a, const SearchHit &b) {
-            // Best match: ranked rows first, best first (bm25: lower is better); Graph's own hits,
-            // which the cache could not rank, after them by date
-            if (query.bestMatch && a.row.rank != b.row.rank) {
-                if (a.row.rank == 0 || b.row.rank == 0) {
-                    return b.row.rank == 0;
-                }
-                return a.row.rank < b.row.rank;
-            }
-            return a.row.received != b.row.received ? a.row.received > b.row.received : a.row.id > b.row.id;
-        });
-        if (hits.size() > 1000) {
-            hits.resize(1000);
-        }
-        return hits;
+    m_messageModel->setResults([mailboxes, query, targets, online, shown]() {
+        return searchHits(mailboxes, query, targets, *online, shown.get());
     });
     applyListModel();
     m_messages->scrollToTop();
@@ -3066,6 +3038,9 @@ void MainWindow::showResults(int count, bool busy, const QString &note)
     // The button says how many filters are on, so a filtered list is never a surprise
     const int on = int(filtersText().isEmpty() ? 0 : filtersText().count(QStringLiteral(", ")) + 1);
     m_filtersButton->setText(on > 0 ? i18nc("@action:button %1 filters on", "Filters (%1)", on) : i18nc("@action:button", "Filters"));
+    if (m_clearFiltersButton) {
+        m_clearFiltersButton->setVisible(on > 0);
+    }
     if (count < 0) {
         m_resultsBar->hide();
         return;
@@ -3163,6 +3138,61 @@ SearchQuery MainWindow::searchQuery() const
     }
     query.categories += m_categoryFilters;
     return query;
+}
+
+void MainWindow::scopeChosen()
+{
+    KConfigGroup group = KSharedConfig::openConfig(QStringLiteral("graphmailrc"), KConfig::NoGlobals)->group(QStringLiteral("Search"));
+    group.writeEntry("Scope", m_searchScope->currentData().toString());
+    group.sync();
+    // The user chose it: no longer the folder's stand-in
+    m_scopeForFolder = false;
+    // Also with only filters ticked (0.14.7: the list kept the old scope)
+    if (!m_searchField->text().trimmed().isEmpty() || filtersActive()) {
+        search();
+    }
+}
+
+void MainWindow::filterStepsForTests(const QStringList &steps)
+{
+    // Counts and states only: no subjects or names in the log
+    auto report = [this](const QString &step) {
+        qWarning().noquote() << "filter step" << step << ": rows" << m_messages->model()->rowCount() << "scope" << m_searchScope->currentData().toString() << "button"
+                             << m_filtersButton->text() << "clear shown" << !m_clearFiltersButton->isHidden() << "results bar" << !m_resultsBar->isHidden();
+    };
+    report(QStringLiteral("start"));
+    for (const QString &step : steps) {
+        if (step.startsWith(QLatin1String("scope:"))) {
+            m_searchScope->setCurrentIndex(std::max(0, m_searchScope->findData(step.mid(6))));
+            scopeChosen();
+        } else if (step.startsWith(QLatin1String("folder:"))) {
+            const QModelIndex index = m_folderModel->indexForWellKnown(m_mailboxKey, step.mid(7));
+            m_folders->setCurrentIndex(index);
+        } else if (step == QLatin1String("clear")) {
+            m_clearFiltersButton->click();
+        } else if (step == QLatin1String("undo-read")) {
+            // The first row as if it was read: one undo step with one message that was unread
+            const qint64 first = m_messages->model()->index(0, 0).data(MessageListModel::IdRole).toLongLong();
+            const qsizetype before = m_undoSteps.size();
+            rememberReadForUndo(m_mailboxKey, {first}, true);
+            qWarning().noquote() << "filter step undo-read: steps added" << (m_undoSteps.size() - before) << "reads"
+                                 << (m_undoSteps.isEmpty() ? 0 : m_undoSteps.constLast().reads.size()) << "was read"
+                                 << (m_undoSteps.isEmpty() || m_undoSteps.constLast().reads.isEmpty() ? -1 : int(m_undoSteps.constLast().reads.constFirst().second))
+                                 << "undo enabled" << m_undoAction->isEnabled();
+            continue;
+        }
+        report(step);
+    }
+}
+
+void MainWindow::restoreSavedScope()
+{
+    if (!m_scopeForFolder || !m_searchScope) {
+        return;
+    }
+    m_scopeForFolder = false;
+    const QString saved = KSharedConfig::openConfig(QStringLiteral("graphmailrc"), KConfig::NoGlobals)->group(QStringLiteral("Search")).readEntry("Scope", QStringLiteral("mailbox"));
+    m_searchScope->setCurrentIndex(std::max(0, m_searchScope->findData(saved)));
 }
 
 bool MainWindow::filtersActive() const
@@ -3542,13 +3572,23 @@ void MainWindow::folderChanged()
     updateFocusTabs();
     m_messageModel->setFocusFilter(focusFilter());
     m_conversationModel->setFocusFilter(focusFilter());
-    if (conversationView()) {
-        m_conversationModel->setFolder(m_mailboxKey, m_mailboxes->store(m_mailboxKey), m_folder, m_showRecipients);
+    if (filtersActive()) {
+        // Filters ticked: they apply to the folder clicked, as Outlook's filter does (0.14.7: the
+        // folder showed unfiltered while the button still said the filters were on)
+        if (m_searchScope->currentData().toString() != QLatin1String("folder")) {
+            m_scopeForFolder = true;
+            m_searchScope->setCurrentIndex(std::max(0, m_searchScope->findData(QStringLiteral("folder"))));
+        }
+        search();
     } else {
-        m_messageModel->setFolder(m_mailboxKey, m_mailboxes->store(m_mailboxKey), m_folder, m_showRecipients);
+        if (conversationView()) {
+            m_conversationModel->setFolder(m_mailboxKey, m_mailboxes->store(m_mailboxKey), m_folder, m_showRecipients);
+        } else {
+            m_messageModel->setFolder(m_mailboxKey, m_mailboxes->store(m_mailboxKey), m_folder, m_showRecipients);
+        }
+        applyListModel();
+        m_messages->scrollToTop();
     }
-    applyListModel();
-    m_messages->scrollToTop();
     // Open folders are checked every minute (the hot poll class)
     m_daemon->setFolderOpen(m_mailboxKey.section(QLatin1Char('/'), 0, 0), m_mailboxKey.section(QLatin1Char('/'), 1), m_folder, true);
     const std::optional<MailboxInfo> info = m_mailboxes->mailbox(m_mailboxKey);
@@ -4229,6 +4269,7 @@ void MainWindow::markSelected(bool read)
     const QString mailbox = m_mailboxKey.section(QLatin1Char('/'), 1);
     const QList<qint64> ids = selectedMessages();
     const Store *store = m_mailboxes->store(m_mailboxKey);
+    rememberReadForUndo(m_mailboxKey, ids, read);
     for (qint64 id : ids) {
         const bool receipt = read && store
             && ReadReceipts::decide(ReadReceipts::mode(), store->readReceiptRequested(id), true) == ReadReceipts::Decision::Send;
@@ -4666,7 +4707,7 @@ void MainWindow::rememberForUndo(const QString &mailboxKey, const QList<qint64> 
         return;
     }
     const std::optional<FolderRow> deleted = store->folderByWellKnown(QStringLiteral("deleteditems"));
-    UndoStep step{mailboxKey, {}};
+    UndoStep step{mailboxKey, {}, {}};
     for (qint64 message : messages) {
         const std::optional<MessageRow> row = store->message(message);
         if (row && !(deleting && deleted && row->folder == deleted->id)) {
@@ -4676,6 +4717,29 @@ void MainWindow::rememberForUndo(const QString &mailboxKey, const QList<qint64> 
     if (step.moves.isEmpty()) {
         return;
     }
+    pushUndo(step);
+}
+
+void MainWindow::rememberReadForUndo(const QString &mailboxKey, const QList<qint64> &messages, bool read)
+{
+    const Store *store = m_mailboxes->store(mailboxKey);
+    if (!store) {
+        return;
+    }
+    UndoStep step{mailboxKey, {}, {}};
+    for (qint64 message : messages) {
+        // Only what this changes: a message already read stays out of the step
+        if (const std::optional<MessageRow> row = store->message(message); row && row->isRead != read) {
+            step.reads.append({message, row->isRead});
+        }
+    }
+    if (!step.reads.isEmpty()) {
+        pushUndo(step);
+    }
+}
+
+void MainWindow::pushUndo(const UndoStep &step)
+{
     m_undoSteps.append(step);
     // Outlook keeps a few steps; older ones fall off
     while (m_undoSteps.size() > 20) {
@@ -4701,8 +4765,26 @@ void MainWindow::undoLast()
             ++moved;
         }
     }
-    m_status->setText(moved > 0 ? i18ncp("@info:status", "Undone: %1 message moved back.", "Undone: %1 messages moved back.", moved)
-                                : i18nc("@info:status", "Nothing to undo: the messages are no longer there."));
+    int unread = 0;
+    int read = 0;
+    for (const auto &[message, wasRead] : step.reads) {
+        const std::optional<MessageRow> row = store ? store->message(message) : std::nullopt;
+        if (row && row->isRead != wasRead) {
+            // Back to unread asks for no receipt; back to read sends none again either
+            m_daemon->markRead(step.mailboxKey.section(QLatin1Char('/'), 0, 0), step.mailboxKey.section(QLatin1Char('/'), 1), message, wasRead, !wasRead);
+            ++(wasRead ? read : unread);
+        }
+    }
+    // The automatic mark-as-read must not undo the undo
+    m_markReadTimer.stop();
+    if (unread > 0) {
+        m_status->setText(i18ncp("@info:status", "Undone: %1 message is unread again.", "Undone: %1 messages are unread again.", unread));
+    } else if (read > 0) {
+        m_status->setText(i18ncp("@info:status", "Undone: %1 message is read again.", "Undone: %1 messages are read again.", read));
+    } else {
+        m_status->setText(moved > 0 ? i18ncp("@info:status", "Undone: %1 message moved back.", "Undone: %1 messages moved back.", moved)
+                                    : i18nc("@info:status", "Nothing to undo: the messages are no longer there."));
+    }
 }
 
 bool MainWindow::eventFilter(QObject *watched, QEvent *event)

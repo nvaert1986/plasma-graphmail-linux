@@ -4,6 +4,25 @@ All notable changes to Graph Mail (plasma-graphmail-linux). The suite's apps sha
 (0.14 with plasma-graphcore-linux 0.14); the third number counts fixes. Fixes for a series go on its
 branch (`0.14`).
 
+## 0.14.7 (2026-12-01)
+
+**Added**
+- Ctrl+Z (Undo) also undoes Mark as Read and Mark as Unread, including the automatic mark as
+  read when a message is shown.
+- Search and filters: a Reapply button on the results bar runs them again (messages that no
+  longer match leave the list), and a clear button beside Filters takes all filters off while any
+  is on.
+
+**Fixed**
+- A message read in a filtered list (Unread) left the list at once; the next one was selected and,
+  2 seconds later, marked as read and gone too. As in Outlook, a message the list showed now stays
+  in it (shown as read) until the search runs again, moves to another folder or is deleted.
+- Changing the search scope (Current Folder, Current Mailbox, All Mailboxes) with only filters on
+  did not apply the filters to the new scope.
+- Another folder clicked while filters were on showed the folder unfiltered, while the Filters
+  button still said they were on. The filters now apply to the folder clicked; the scope list
+  shows Current Folder until the filters are cleared, and the chosen scope is kept for later.
+
 ## 0.14.6 (2026-11-30)
 
 **Added**

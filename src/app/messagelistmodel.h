@@ -19,6 +19,25 @@ struct SearchHit {
     QString folderName;
 };
 
+class MailboxSet;
+
+// A row a search or filter list showed: the folder it was in and its rank (best match)
+struct ShownHit {
+    qint64 folder = 0;
+    double rank = 0;
+};
+
+// A search's list (0.14.7 out of MainWindow, for tests): the cache's rows for the query in each
+// target (mailbox key, folders; none = the whole mailbox), plus Graph's results (online, row ids
+// per mailbox), newest or best first, at most 1000. `shown` keeps what the list showed: a row that
+// stops matching (read in the Unread list) stays while it is in the folder it was shown in, as in
+// Outlook, until the search runs again with a fresh `shown`.
+QList<SearchHit> searchHits(const MailboxSet *mailboxes,
+                            const SearchQuery &query,
+                            const QList<QPair<QString, QList<qint64>>> &targets,
+                            const QHash<QString, QList<qint64>> &online,
+                            QHash<QString, QHash<qint64, ShownHit>> *shown);
+
 // The message list of one folder (or the results of a search), newest first, loaded in screens of
 // 200 rows by keyset paging while the view scrolls (Store::listPage; fast deep in a 250k folder).
 class MessageListModel : public QAbstractListModel

@@ -1153,6 +1153,69 @@ private Q_SLOTS:
             three.save(QString::fromLocal8Bit(dir) + QStringLiteral("/three.png"));
         }
     }
+
+    // 0.14.7: a message the Unread list showed stays in it when it is read (it left at once, the
+    // next one was selected and marked read too), while it is in the folder it was shown in; a
+    // new run of the search (Reapply) lets it go. Last in the class: it adds a folder.
+    void filteredListKeepsWhatItShowed()
+    {
+        Store writer;
+        QString error;
+        QVERIFY(writer.open(cacheDirectory(account, QStringLiteral("me")) + QStringLiteral("/cache.db"), Store::Mode::ReadWrite, &error));
+        const qint64 filtered = writer.upsertFolder({0, QStringLiteral("f-filter"), {}, QStringLiteral("Filter test"), {}, 0, 0});
+        for (const QString &id : {QStringLiteral("u1"), QStringLiteral("u2"), QStringLiteral("u3")}) {
+            QVERIFY(writer.upsertMessage(message(id, filtered, 20000 + id.back().digitValue(), id, false)) == Store::Upsert::Inserted);
+        }
+        writer.upsertMessage(message(QStringLiteral("r1"), filtered, 20009, QStringLiteral("r1"), true));
+        MailboxSet mailboxes;
+        mailboxes.reload();
+        const QString key = account + QStringLiteral("/me");
+        SearchQuery unread;
+        unread.unread = true;
+        const QList<QPair<QString, QList<qint64>>> inFolder{{key, {filtered}}};
+        QHash<QString, QHash<qint64, ShownHit>> shown;
+        auto ids = [](const QList<SearchHit> &hits) {
+            QStringList out;
+            for (const SearchHit &hit : hits) {
+                out.append(hit.row.subject.mid(8));
+            }
+            return out;
+        };
+        QCOMPARE(ids(searchHits(&mailboxes, unread, inFolder, {}, &shown)), (QStringList{QStringLiteral("u3"), QStringLiteral("u2"), QStringLiteral("u1")}));
+
+        // u2 is read (a changed change key: the cache takes the new state): it stays, shown read
+        MessageRow read = message(QStringLiteral("u2"), filtered, 20002, QStringLiteral("u2"), true);
+        read.changeKey = QStringLiteral("ck2");
+        QVERIFY(writer.upsertMessage(read) == Store::Upsert::Updated);
+        QList<SearchHit> hits = searchHits(&mailboxes, unread, inFolder, {}, &shown);
+        QCOMPARE(ids(hits), (QStringList{QStringLiteral("u3"), QStringLiteral("u2"), QStringLiteral("u1")}));
+        QVERIFY(hits.at(1).row.isRead);
+        // New unread mail comes in; u3 is moved to the Inbox: it leaves the list
+        writer.upsertMessage(message(QStringLiteral("u4"), filtered, 20004, QStringLiteral("u4"), false));
+        MessageRow moved = message(QStringLiteral("u3"), inbox, 20003, QStringLiteral("u3"), false);
+        moved.changeKey = QStringLiteral("ck2");
+        writer.upsertMessage(moved);
+        QCOMPARE(ids(searchHits(&mailboxes, unread, inFolder, {}, &shown)), (QStringList{QStringLiteral("u4"), QStringLiteral("u2"), QStringLiteral("u1")}));
+        // The whole mailbox as scope: a kept message that moves leaves it there too
+        QHash<QString, QHash<qint64, ShownHit>> mailboxShown;
+        const QList<QPair<QString, QList<qint64>>> wholeMailbox{{key, {}}};
+        QVERIFY(ids(searchHits(&mailboxes, unread, wholeMailbox, {}, &mailboxShown)).contains(QStringLiteral("u4")));
+        MessageRow readU4 = message(QStringLiteral("u4"), filtered, 20004, QStringLiteral("u4"), true);
+        readU4.changeKey = QStringLiteral("ck2");
+        writer.upsertMessage(readU4);
+        QVERIFY(ids(searchHits(&mailboxes, unread, wholeMailbox, {}, &mailboxShown)).contains(QStringLiteral("u4")));
+        MessageRow movedU4 = readU4;
+        movedU4.folder = inbox;
+        movedU4.changeKey = QStringLiteral("ck3");
+        writer.upsertMessage(movedU4);
+        QVERIFY(!ids(searchHits(&mailboxes, unread, wholeMailbox, {}, &mailboxShown)).contains(QStringLiteral("u4")));
+        // Deleted from the cache: gone
+        writer.removeMessage(QStringLiteral("u1"));
+        QCOMPARE(ids(searchHits(&mailboxes, unread, inFolder, {}, &shown)), (QStringList{QStringLiteral("u2")}));
+        // Reapply (a fresh run): only what matches now
+        QHash<QString, QHash<qint64, ShownHit>> fresh;
+        QVERIFY(searchHits(&mailboxes, unread, inFolder, {}, &fresh).isEmpty());
+    }
 };
 
 QTEST_MAIN(AppModelsTest)
