@@ -13,6 +13,7 @@
 #include "messagedetails.h"
 #include "messagedrag.h"
 #include "readreceipts.h"
+#include "recipientslabel.h"
 #include "recipientedit.h"
 #include "replyoptions.h"
 #include "sweepdialog.h"
@@ -1136,6 +1137,49 @@ private Q_SLOTS:
         QVERIFY(!effective(on, FolderRule{FolderRule::Mode::Off, Action::Archive, 365}));
         QVERIFY(excluded(QStringLiteral("deleteditems")) && excluded(QStringLiteral("archive")) && excluded(QStringLiteral("drafts")));
         QVERIFY(!excluded(QStringLiteral("inbox")) && !excluded(QString()));
+    }
+
+    // 0.14.8: many recipients collapse to one line per field with "+ N more" (names only, the
+    // address on hover); expanded, everyone with the address and "Show less"
+    void recipientsCollapse()
+    {
+        QStringList to;
+        for (int i = 1; i <= 30; ++i) {
+            to.append(QStringLiteral("Person %1 | Example Group <person%1@example.com>").arg(i));
+        }
+        GraphMail::RecipientsLabel label;
+        label.resize(500, 40);
+        label.setRecipients(to.join(QStringLiteral("; ")), QStringLiteral("Copy Reader <copy@example.com>"));
+        QVERIFY(!label.isExpanded());
+        QVERIFY(label.hiddenCount() > 20);
+        QVERIFY(label.text().contains(QLatin1String("href=\"more\"")));
+        QVERIFY(label.text().contains(QLatin1String("Person 1 | Example Group")));
+        QVERIFY(!label.text().contains(QLatin1String("person1@example.com")));
+        QVERIFY(!label.text().contains(QLatin1String("Person 30 ")));
+        // One line for To, one for Cc
+        QCOMPARE(label.text().count(QLatin1String("<br>")), 1);
+        // A wider pane holds more names
+        const int hiddenNarrow = label.hiddenCount();
+        label.resize(1200, 40);
+        label.setRecipients(to.join(QStringLiteral("; ")), {});
+        QVERIFY(label.hiddenCount() < hiddenNarrow);
+        // Expanded: all, with addresses, and the way back
+        label.resize(500, 40);
+        label.setRecipients(to.join(QStringLiteral("; ")), QStringLiteral("Copy Reader <copy@example.com>"));
+        label.setExpanded(true);
+        QVERIFY(label.text().contains(QLatin1String("person30@example.com")));
+        QVERIFY(label.text().contains(QLatin1String("copy@example.com")));
+        QVERIFY(label.text().contains(QLatin1String("href=\"less\"")));
+        // A new message starts collapsed again
+        label.setRecipients(to.join(QStringLiteral("; ")), {});
+        QVERIFY(!label.isExpanded());
+        // Few recipients: no link, nothing to expand
+        label.setRecipients(QStringLiteral("Ann Example <ann@example.com>; bob@example.com"), {});
+        QCOMPARE(label.hiddenCount(), 0);
+        QVERIFY(!label.text().contains(QLatin1String("href=\"more\"")));
+        QVERIFY(label.text().contains(QLatin1String(">bob@example.com<")));
+        label.setExpanded(true);
+        QVERIFY(!label.text().contains(QLatin1String("href=\"less\"")));
     }
 
     // Dragging messages: a small envelope (the folder pane stays visible), a count for several

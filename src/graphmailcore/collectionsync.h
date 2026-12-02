@@ -6,6 +6,7 @@
 #include "graphclient.h"
 #include "store.h"
 
+#include <QHash>
 #include <QJsonArray>
 #include <QObject>
 #include <QSet>
@@ -47,6 +48,10 @@ struct SyncContext {
     // Re-applies queued local changes to a message after Graph updated it (OperationQueue)
     std::function<void(const QString &graphId)> reapplyPending;
     std::function<qint64()> now;
+    // Folders written to the cache on Microsoft 365's answer to a move, rename or delete (0.14.8),
+    // graph id -> when. A folder listing that started before that keeps the cached parent and name:
+    // under load Microsoft 365 can still list the folder where it was
+    QHash<QString, qint64> folderWrites;
 };
 
 struct SyncResult {
@@ -132,6 +137,8 @@ private:
     SyncResult m_result;
     QSet<QString> m_seen;
     bool m_full = false;
+    // When this listing started (SyncContext::folderWrites)
+    qint64 m_started = 0;
 };
 
 // The messages of one mail folder: recent window first, then the full chain, then incremental

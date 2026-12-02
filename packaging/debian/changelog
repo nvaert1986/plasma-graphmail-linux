@@ -1,3 +1,13 @@
+plasma-graphmail-linux (0.14.8-1) unstable; urgency=medium
+
+  * A moved folder shows in its new place at once; moves and other
+    changes go to Microsoft 365 in batches, with a progress bar in the
+    status bar; folder totals follow moves at once; a mail to many
+    people shows its recipients on one line with "+ N more". More in
+    CHANGELOG.md.
+
+ -- nvaert1986 <25772781+nvaert1986@users.noreply.github.com>  Wed, 02 Dec 2026 16:30:00 +0100
+
 plasma-graphmail-linux (0.14.7-1) unstable; urgency=medium
 
   * A message read in a filtered list (Unread) stays in it until the

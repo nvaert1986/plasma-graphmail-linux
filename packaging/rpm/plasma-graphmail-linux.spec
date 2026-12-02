@@ -4,7 +4,7 @@
 # (with plasma-graphmail-linux-<version>.tar.gz next to it)
 
 Name:           plasma-graphmail-linux
-Version:        0.14.7
+Version:        0.14.8
 Release:        1%{?dist}
 Summary:        Mail, calendar, contacts and tasks of Microsoft 365 for KDE Plasma
 License:        GPL-3.0-or-later
@@ -121,6 +121,10 @@ affiliated with Microsoft.
 %{_userunitdir}/plasma-graphmail-linux.service
 
 %changelog
+* Wed Dec 02 2026 nvaert1986 <25772781+nvaert1986@users.noreply.github.com> - 0.14.8-1
+- Folder moves show at once; changes sent in batches with a progress bar; totals follow
+  moves; many recipients collapse to one line with "+ N more"
+
 * Tue Dec 01 2026 nvaert1986 <25772781+nvaert1986@users.noreply.github.com> - 0.14.7-1
 - Filtered lists keep a message that was read; filters follow the scope and the folder
   clicked; Reapply and clear buttons; Ctrl+Z undoes Mark as Read/Unread

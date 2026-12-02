@@ -29,6 +29,7 @@ ecm_add_tests(
 
 # The app's models, with a temporary cache (QStandardPaths test mode)
 ecm_add_test(appmodelstest.cpp
+    ../src/app/recipientslabel.cpp
     ../src/app/calendardata.cpp
     ../src/app/calendarexport.cpp
     ../src/app/cleanup.cpp

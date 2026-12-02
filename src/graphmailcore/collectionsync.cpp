@@ -182,6 +182,7 @@ QString FolderTreeSync::key() const
 void FolderTreeSync::start()
 {
     m_result = {};
+    m_started = m_ctx->now ? m_ctx->now() : QDateTime::currentMSecsSinceEpoch();
     // Always a full listing, never the saved delta link: Graph's folder delta does not report
     // changed total/unread counts (phase 2 exit gate, 2026-11-11), and those counts are what wakes
     // up the cold folders. One request for up to 250 folders.
@@ -208,7 +209,12 @@ void FolderTreeSync::start()
                     }
                     continue;
                 }
-                const FolderRow row = Mapper::folder(item);
+                FolderRow row = Mapper::folder(item);
+                // Moved, renamed or deleted here after this listing started: the cache is newer
+                if (old && m_ctx->folderWrites.value(id, -1) >= m_started) {
+                    row.parentGraphId = old->parentGraphId;
+                    row.name = old->name;
+                }
                 const qint64 folder = m_ctx->store->upsertFolder(row);
                 if (folder == 0) {
                     return false;
@@ -217,7 +223,9 @@ void FolderTreeSync::start()
                 if (!old) {
                     m_result.foldersAdded.append(folder);
                     ++m_changes;
-                } else if (old->total != row.total || old->unread != row.unread || old->name != row.name) {
+                } else if (old->total != row.total || old->unread != row.unread || old->name != row.name || old->parentGraphId != row.parentGraphId) {
+                    // A new parent too (0.14.8): a moved folder left the folder pane as it was until
+                    // something else in the tree changed
                     m_result.foldersChanged.append(folder);
                     ++m_changes;
                 }

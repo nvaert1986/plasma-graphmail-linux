@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "readingpane.h"
+#include "recipientslabel.h"
 #include "graphsynclink.h"
 #include "attachmentpreview.h"
 #include "attachmentstrip.h"
@@ -103,7 +104,7 @@ ReadingPane::ReadingPane(QWidget *parent)
     , m_subject(new QLabel(this))
     , m_avatar(new AvatarLabel(this))
     , m_from(new QLabel(this))
-    , m_recipients(new QLabel(this))
+    , m_recipients(new RecipientsLabel(this))
     , m_date(new QLabel(this))
     , m_remoteBar(new KMessageWidget(this))
     , m_notice(new KMessageWidget(this))
@@ -156,10 +157,10 @@ ReadingPane::ReadingPane(QWidget *parent)
     m_subject->setFont(subjectFont);
     m_subject->setWordWrap(true);
     m_subject->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    for (QLabel *label : {m_from, m_recipients, m_date}) {
+    // The recipients label has its own: selectable, and its "+ 35 more" link
+    for (QLabel *label : {m_from, m_date}) {
         label->setTextInteractionFlags(Qt::TextSelectableByMouse);
     }
-    m_recipients->setWordWrap(true);
     // Sender and date wrap instead of setting a minimum width for the whole reading pane: a long
     // sender with the long date squeezed the folders and the list in a narrow window (0.14.1)
     m_from->setWordWrap(true);
@@ -840,11 +841,12 @@ void ReadingPane::showMessage(Store *store, BlobStore *blobs, qint64 message)
     m_avatar->set(m->senderName, m->senderAddress);
     const QString name = m->senderName.isEmpty() ? m->senderAddress : m->senderName;
     m_from->setText(QStringLiteral("<b>%1</b> &lt;%2&gt;").arg(name.toHtmlEscaped(), m->senderAddress.toHtmlEscaped()));
-    QString recipients = i18nc("@info message recipients", "To: %1", m->toList);
-    if (!m->ccList.isEmpty()) {
-        recipients += QLatin1Char('\n') + i18nc("@info message copy recipients", "Cc: %1", m->ccList);
+    // Collapsed for a new message (0.14.8, as Outlook); the same message shown again keeps it open
+    const bool keepExpanded = sameMessage && m_recipients->isExpanded();
+    m_recipients->setRecipients(m->toList, m->ccList);
+    if (keepExpanded) {
+        m_recipients->setExpanded(true);
     }
-    m_recipients->setText(recipients);
     // Short, as Outlook ("wo 18-11-2026 15:23"); the full date and time zone in the tooltip
     const QDateTime received = QDateTime::fromMSecsSinceEpoch(m->received);
     m_date->setText(QLocale().toString(received, QStringLiteral("ddd ") + QLocale().dateFormat(QLocale::ShortFormat) + QLatin1Char(' ') + QLocale().timeFormat(QLocale::ShortFormat)));

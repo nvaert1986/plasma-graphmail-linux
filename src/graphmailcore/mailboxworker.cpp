@@ -1683,6 +1683,10 @@ void MailboxWorker::query(quint64 request, const QString &kind, const QString &j
         }
         const QString path = m_ctx.root + QStringLiteral("/mailFolders/") + folder->graphId;
         spec.headers.append({QByteArrayLiteral("Content-Type"), QByteArrayLiteral("application/json")});
+        // The folder as it is once Microsoft 365 has done it (0.14.8): written to the cache as soon
+        // as the answer is there, so the folder pane follows at once; the tree's delta, which can
+        // lag behind under load, only confirms it later
+        std::optional<FolderRow> after;
         if (action == QLatin1String("markAllRead")) {
             // One request for the whole folder (beta); no read receipts go out, as in Outlook
             spec.verb = "POST";
@@ -1692,6 +1696,8 @@ void MailboxWorker::query(quint64 request, const QString &kind, const QString &j
             spec.verb = "PATCH";
             spec.pathOrUrl = path;
             spec.body = QJsonDocument(QJsonObject{{QStringLiteral("displayName"), args.value(QLatin1String("name")).toString()}}).toJson(QJsonDocument::Compact);
+            after = folder;
+            after->name = args.value(QLatin1String("name")).toString();
         } else if (action == QLatin1String("move")) {
             const qint64 targetId = args.value(QLatin1String("target")).toInteger();
             const std::optional<FolderRow> target = targetId != 0 ? m_store->folder(targetId) : std::nullopt;
@@ -1702,6 +1708,12 @@ void MailboxWorker::query(quint64 request, const QString &kind, const QString &j
             spec.verb = "POST";
             spec.pathOrUrl = path + QStringLiteral("/move");
             spec.body = QJsonDocument(QJsonObject{{QStringLiteral("destinationId"), target ? target->graphId : QStringLiteral("msgfolderroot")}}).toJson(QJsonDocument::Compact);
+            // The top of the mailbox: the parent the Inbox has
+            const std::optional<FolderRow> inbox = m_store->folderByWellKnown(QStringLiteral("inbox"));
+            if (target || inbox) {
+                after = folder;
+                after->parentGraphId = target ? target->graphId : inbox->parentGraphId;
+            }
         } else if (action == QLatin1String("delete")) {
             // Inside Deleted Items (at any depth): permanently, as Outlook does there
             bool inDeleted = false;
@@ -1718,6 +1730,11 @@ void MailboxWorker::query(quint64 request, const QString &kind, const QString &j
             // probed 2026-11-16); Outlook moves it to Deleted Items, so a move does
             spec.verb = "POST";
             spec.pathOrUrl = path + (inDeleted ? QStringLiteral("/permanentDelete") : QStringLiteral("/move"));
+            // To Deleted Items; one deleted for good leaves with the tree's next delta
+            if (const std::optional<FolderRow> deleted = m_store->folderByWellKnown(QStringLiteral("deleteditems")); deleted && !inDeleted) {
+                after = folder;
+                after->parentGraphId = deleted->graphId;
+            }
             spec.body = inDeleted ? QByteArrayLiteral("{}")
                                   : QJsonDocument(QJsonObject{{QStringLiteral("destinationId"), QStringLiteral("deleteditems")}}).toJson(QJsonDocument::Compact);
         } else {
@@ -1725,10 +1742,17 @@ void MailboxWorker::query(quint64 request, const QString &kind, const QString &j
             return;
         }
         spec.maxAttempts = 2;
+        // The user waits for it: queued message changes let it go first
+        m_ops->hold(true);
         GraphCore::GraphRequest *r = m_client->start(spec);
-        connect(r, &GraphCore::GraphRequest::finished, this, [this, r, request] {
+        connect(r, &GraphCore::GraphRequest::finished, this, [this, r, request, after] {
             const GraphCore::GraphResponse response = r->response();
             r->deleteLater();
+            m_ops->hold(false);
+            if (response.ok() && after && m_store && m_store->upsertFolder(*after) != 0) {
+                m_ctx.folderWrites.insert(after->graphId, m_ctx.now ? m_ctx.now() : now());
+                Q_EMIT collectionChanged(m_config.account, m_config.mailbox, QStringLiteral("tree"), 1);
+            }
             const QJsonObject answer{{QStringLiteral("ok"), response.ok()},
                                      {QStringLiteral("problem"), response.ok() ? QString() : accessProblem(response)},
                                      {QStringLiteral("detail"), response.ok() ? QString() : response.userMessage()}};

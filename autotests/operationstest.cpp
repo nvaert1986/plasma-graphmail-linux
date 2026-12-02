@@ -10,6 +10,7 @@
 #include "tokenprovider.h"
 
 #include <QDateTime>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSignalSpy>
@@ -251,6 +252,89 @@ private Q_SLOTS:
         QVERIFY(back.has_value());
         QCOMPARE(back->subject, QStringLiteral("Hello"));
         QCOMPARE(back->folder, deleted);
+    }
+
+    // 0.14.8: several due changes go as one $batch call; each item's answer is handled as a single
+    // request's would be (done, gone, throttled with Retry-After, refused), and a message's second
+    // change waits for the next round
+    void batchedChanges()
+    {
+        QList<qint64> ids{message};
+        for (const QString &id : {QStringLiteral("m2"), QStringLiteral("m3"), QStringLiteral("m4")}) {
+            MessageRow m;
+            m.graphId = id;
+            m.folder = inbox;
+            m.received = clock - 1000;
+            m.changeKey = QStringLiteral("k1");
+            QCOMPARE(store->upsertMessage(m), Store::Upsert::Inserted);
+            ids.append(store->messageByGraphId(id)->id);
+        }
+        QJsonArray items;
+        server->handler = [&items](const FakeRequest &r) -> FakeReply {
+            if (r.target == "/v1.0/$batch") {
+                items = QJsonDocument::fromJson(r.body).object().value(QLatin1String("requests")).toArray();
+                QJsonArray responses;
+                for (const QJsonValue &v : std::as_const(items)) {
+                    const QJsonObject item = v.toObject();
+                    const QString url = item.value(QLatin1String("url")).toString();
+                    QJsonObject answer{{QStringLiteral("id"), item.value(QLatin1String("id"))}};
+                    if (url.contains(QLatin1String("/m2/"))) {
+                        answer.insert(QStringLiteral("status"), 404);
+                        answer.insert(QStringLiteral("body"), QJsonObject{{QStringLiteral("error"), QJsonObject{{QStringLiteral("code"), QStringLiteral("ErrorItemNotFound")}}}});
+                    } else if (url.contains(QLatin1String("/m3/"))) {
+                        answer.insert(QStringLiteral("status"), 429);
+                        answer.insert(QStringLiteral("headers"), QJsonObject{{QStringLiteral("Retry-After"), QStringLiteral("2")}});
+                        answer.insert(QStringLiteral("body"), QJsonObject{{QStringLiteral("error"), QJsonObject{{QStringLiteral("code"), QStringLiteral("ApplicationThrottled")}}}});
+                    } else if (url.contains(QLatin1String("/m4/"))) {
+                        answer.insert(QStringLiteral("status"), 403);
+                        answer.insert(QStringLiteral("body"), QJsonObject{{QStringLiteral("error"), QJsonObject{{QStringLiteral("code"), QStringLiteral("ErrorAccessDenied")}}}});
+                    } else {
+                        answer.insert(QStringLiteral("status"), 201);
+                        answer.insert(QStringLiteral("body"), QJsonObject{{QStringLiteral("id"), QStringLiteral("m1")}});
+                    }
+                    responses.append(answer);
+                }
+                return jsonReply(200, QJsonDocument(QJsonObject{{QStringLiteral("responses"), responses}}).toJson(QJsonDocument::Compact));
+            }
+            return jsonReply(200, R"({"id":"m1"})");
+        };
+        OperationQueue queue(&ctx);
+        QSignalSpy completed(&queue, &OperationQueue::completed);
+        QSignalSpy failed(&queue, &OperationQueue::failed);
+        for (qint64 id : std::as_const(ids)) {
+            QVERIFY(queue.move(id, archive));
+        }
+        // A second change of m1: not in the same batch
+        QVERIFY(queue.markRead(message, true));
+        queue.process(2);
+        QCOMPARE(queue.inFlight(), 1);
+        QTRY_VERIFY_WITH_TIMEOUT(completed.size() >= 2, 5000);
+        QCOMPARE(server->requests.first().target, QByteArray("/v1.0/$batch"));
+        QCOMPARE(items.size(), 4);
+        const QJsonObject first = items.at(0).toObject();
+        QCOMPARE(first.value(QLatin1String("method")).toString(), QStringLiteral("POST"));
+        QCOMPARE(first.value(QLatin1String("url")).toString(), QStringLiteral("/me/messages/m1/move"));
+        QCOMPARE(first.value(QLatin1String("body")).toObject().value(QLatin1String("destinationId")).toString(), QStringLiteral("F-archive"));
+        QVERIFY(first.value(QLatin1String("headers")).toObject().value(QLatin1String("Prefer")).toString().contains(QLatin1String("IdType")));
+        // m1 moved; m2 gone on the server (its row too); m3 waits for the Retry-After; m4 back
+        QCOMPARE(store->message(message)->folder, archive);
+        QVERIFY(!store->messageByGraphId(QStringLiteral("m2")));
+        QCOMPARE(store->messageByGraphId(QStringLiteral("m3"))->folder, archive);
+        QCOMPARE(store->messageByGraphId(QStringLiteral("m4"))->folder, inbox);
+        QCOMPARE(failed.size(), 1);
+        // Left: m1's read change (due now) and m3's move (due in 2 s). The read goes right after
+        // the batch, alone, without waiting for the next process() call
+        QTRY_COMPARE_WITH_TIMEOUT(completed.size(), 3, 5000);
+        QCOMPARE(server->requests.size(), 2);
+        QCOMPARE(server->requests.constLast().verb, QByteArray("PATCH"));
+        QCOMPARE(store->pendingOperationCount(), 1);
+        QCOMPARE(queue.inFlight(), 0);
+        clock += 1500;
+        queue.process(2);
+        QCOMPARE(queue.inFlight(), 0);
+        clock += 1000;
+        queue.process(2);
+        QTRY_COMPARE_WITH_TIMEOUT(store->pendingOperationCount(), 0, 5000);
     }
 
     void moveOfAMessageGoneOnTheServer()

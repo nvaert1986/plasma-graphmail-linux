@@ -623,6 +623,29 @@ private Q_SLOTS:
         QVERIFY(store.messageByGraphId(QStringLiteral("other")).has_value());
     }
 
+    // 0.14.8: a fully synced folder's total is counted in the cache (it follows moves at once);
+    // Graph's count while the first sync runs
+    void totalCountsFromTheCache()
+    {
+        Store store;
+        QString error;
+        QVERIFY(store.open(dir.path() + QStringLiteral("/totals.db"), Store::Mode::ReadWrite, &error));
+        const qint64 synced = store.upsertFolder({0, QStringLiteral("F1"), {}, QStringLiteral("Synced"), {}, 40, 0});
+        const qint64 first = store.upsertFolder({0, QStringLiteral("F2"), {}, QStringLiteral("First sync"), {}, 900, 0});
+        for (int i = 0; i < 3; ++i) {
+            MessageRow m;
+            m.graphId = QStringLiteral("t%1").arg(i);
+            m.folder = i < 2 ? synced : first;
+            m.changeKey = QStringLiteral("k");
+            QVERIFY(store.upsertMessage(m) == Store::Upsert::Inserted);
+        }
+        QVERIFY(store.setSyncState(synced, SyncState{{}, {}, 3, 0, {}}));
+        QVERIFY(store.setSyncState(first, SyncState{{}, {}, 1, 0, {}}));
+        const QHash<qint64, int> totals = store.totalCounts();
+        QCOMPARE(totals.value(synced), 2);
+        QCOMPARE(totals.value(first), 900);
+    }
+
     void foldersAndSyncState()
     {
         // Update by graph id keeps the row and a known well-known name

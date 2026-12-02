@@ -39,6 +39,7 @@ namespace GraphCore
 class AccountsClient;
 }
 
+class QProgressBar;
 namespace GraphMail
 {
 
@@ -349,6 +350,10 @@ private:
     QLineEdit *m_searchField;
     // The connection state in the status bar; opens Waiting to Be Sent
     QToolButton *m_connection = nullptr;
+    // Changes on their way to Microsoft 365 (0.14.8): how many of the most that waited at once
+    // are sent; hidden when nothing waits
+    QProgressBar *m_sendProgress = nullptr;
+    int m_pendingPeak = 0;
     // Above the message list while searching, as Outlook's "Results" bar: what is searched where,
     // busy while Microsoft 365 is asked, how many, and the way back to the folder
     QWidget *m_resultsBar = nullptr;

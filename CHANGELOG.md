@@ -4,6 +4,27 @@ All notable changes to Graph Mail (plasma-graphmail-linux). The suite's apps sha
 (0.14 with plasma-graphcore-linux 0.14); the third number counts fixes. Fixes for a series go on its
 branch (`0.14`).
 
+## 0.14.8 (2026-12-02)
+
+**Added**
+- A mail to many people no longer fills the top of the reading pane with its recipients: To and
+  Cc show one line each with the names that fit and "+ 36 more", as in Outlook (the address of a
+  name shows on hover). The link shows everyone with their address, "Show less" folds it again.
+- A progress bar in the status bar while changes (moves, deletes, read marks) are on their way to
+  Microsoft 365: "Sending changes: 12 of 50". Moving a folder says so in the status bar at once.
+
+**Fixed**
+- A folder moved to another folder (by dragging or Move Folder) stayed where it was in the folder
+  pane until something else in the folder list changed, often 20 to 30 seconds or longer. The
+  folder pane now follows as soon as Microsoft 365 has moved it, within a second, also while many mails
+  are being moved (Microsoft 365's folder list can lag behind then). Renaming and deleting a folder
+  show at once the same way, and they go before a big batch of mail changes that is still on its way.
+- Moving many mails was slow to reach Microsoft 365 (about 4 a second, so Outlook on the web and
+  other devices saw a big move trickle in). Changes now go up to 20 at a time in one request,
+  one right after the other: 318 mails reached Microsoft 365 in 26 seconds instead of 80.
+- A folder's total count (Show Total Count) only followed a move after the next sync of the folder
+  list; it now follows at once.
+
 ## 0.14.7 (2026-12-01)
 
 **Added**

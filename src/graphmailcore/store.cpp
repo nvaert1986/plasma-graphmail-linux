@@ -1029,6 +1029,19 @@ QHash<qint64, int> Store::unreadCounts() const
     return counts;
 }
 
+QHash<qint64, int> Store::totalCounts() const
+{
+    QHash<qint64, int> counts;
+    QSqlQuery q(m_db);
+    // initial_state 3: MailFolderSync::Incremental, the first sync is done
+    if (q.exec(QStringLiteral("SELECT f.id, CASE WHEN f.initial_state = 3 THEN (SELECT COUNT(*) FROM messages m WHERE m.folder = f.id) ELSE f.total END FROM folders f"))) {
+        while (q.next()) {
+            counts.insert(q.value(0).toLongLong(), q.value(1).toInt());
+        }
+    }
+    return counts;
+}
+
 QList<qint64> Store::messagesBefore(qint64 folder, qint64 beforeMs) const
 {
     QList<qint64> ids;

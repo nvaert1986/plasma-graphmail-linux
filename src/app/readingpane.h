@@ -27,6 +27,8 @@ class QStackedWidget;
 namespace GraphMail
 {
 
+class RecipientsLabel;
+
 class AttachmentStrip;
 class DaemonClient;
 class MailboxSet;
@@ -112,7 +114,7 @@ private:
     QLabel *m_categoryLabels = nullptr;
     AvatarLabel *m_avatar;
     QLabel *m_from;
-    QLabel *m_recipients;
+    RecipientsLabel *m_recipients;
     QLabel *m_date;
     void showBody();
     void refreshAttachments();

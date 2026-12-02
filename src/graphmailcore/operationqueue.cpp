@@ -103,7 +103,7 @@ OperationQueue::OperationQueue(SyncContext *context, QObject *parent)
 
 int OperationQueue::inFlight() const
 {
-    return int(m_inFlight.size());
+    return m_requests;
 }
 
 bool OperationQueue::markRead(qint64 message, bool read, bool receipt)
@@ -271,78 +271,188 @@ void OperationQueue::clearPendingIfDone(const QString &graphId)
     }
 }
 
+bool OperationQueue::requestFor(const OperationRow &op, GraphRequestSpec *spec) const
+{
+    const QJsonObject payload = payloadOf(op);
+    const QString base = m_ctx->root + QStringLiteral("/messages/") + op.target;
+    spec->headers = {Prefer::header({Prefer::immutableId()}), {QByteArrayLiteral("Content-Type"), QByteArrayLiteral("application/json")}};
+    QJsonObject body;
+    if (op.kind == QLatin1String("read")) {
+        spec->verb = "PATCH";
+        body.insert(QStringLiteral("isRead"), payload.value(QLatin1String("value")).toBool());
+        // Probed 2026-11-16: Exchange sends a requested read receipt as soon as isRead turns
+        // true; with PR_READ_RECEIPT_REQUESTED cleared in the same PATCH it sends none
+        if (payload.value(QLatin1String("noReceipt")).toBool() && payload.value(QLatin1String("value")).toBool()) {
+            body.insert(QStringLiteral("singleValueExtendedProperties"),
+                        QJsonArray{QJsonObject{{QStringLiteral("id"), QStringLiteral("Boolean 0x0029")}, {QStringLiteral("value"), QStringLiteral("false")}}});
+        }
+    } else if (op.kind == QLatin1String("flag")) {
+        spec->verb = "PATCH";
+        QJsonObject flag{{QStringLiteral("flagStatus"), flagName(payload.value(QLatin1String("value")).toInt())}};
+        // Follow-up dates (docs/PHASE9.md): whole days, in UTC as Outlook writes them
+        if (payload.contains(QLatin1String("due"))) {
+            auto day = [](qint64 ms) {
+                const QDate date = QDateTime::fromMSecsSinceEpoch(ms).date();
+                return QJsonObject{{QStringLiteral("dateTime"), QString(date.toString(Qt::ISODate) + QStringLiteral("T00:00:00"))}, {QStringLiteral("timeZone"), QStringLiteral("UTC")}};
+            };
+            flag.insert(QStringLiteral("startDateTime"), day(payload.value(QLatin1String("start")).toInteger()));
+            flag.insert(QStringLiteral("dueDateTime"), day(payload.value(QLatin1String("due")).toInteger()));
+        }
+        body.insert(QStringLiteral("flag"), flag);
+    } else if (op.kind == QLatin1String("focus")) {
+        spec->verb = "PATCH";
+        body.insert(QStringLiteral("inferenceClassification"), payload.value(QLatin1String("value")).toBool() ? QStringLiteral("focused") : QStringLiteral("other"));
+    } else if (op.kind == QLatin1String("categories")) {
+        spec->verb = "PATCH";
+        body.insert(QStringLiteral("categories"), payload.value(QLatin1String("value")));
+    } else if (op.kind == QLatin1String("move")) {
+        spec->verb = "POST";
+        spec->pathOrUrl = base + QStringLiteral("/move");
+        body.insert(QStringLiteral("destinationId"), payload.value(QLatin1String("destination")).toString());
+    } else if (op.kind == QLatin1String("delete")) {
+        spec->verb = "DELETE";
+        spec->headers.removeLast();
+    } else {
+        return false;
+    }
+    if (spec->pathOrUrl.isEmpty()) {
+        spec->pathOrUrl = base;
+    }
+    if (!body.isEmpty()) {
+        spec->body = QJsonDocument(body).toJson(QJsonDocument::Compact);
+    }
+    return true;
+}
+
+void OperationQueue::hold(bool on)
+{
+    m_holds = std::max(0, m_holds + (on ? 1 : -1));
+    if (m_holds == 0) {
+        QMetaObject::invokeMethod(this, [this] {
+            process(1);
+        }, Qt::QueuedConnection);
+    }
+}
+
 void OperationQueue::process(int slots)
 {
+    if (slots <= 0 || m_holds > 0) {
+        return;
+    }
     const qint64 now = m_ctx->now ? m_ctx->now() : QDateTime::currentMSecsSinceEpoch();
-    const QList<OperationRow> due = m_ctx->store->dueOperations(now, slots + int(m_inFlight.size()));
+    const QList<OperationRow> due = m_ctx->store->dueOperations(now, slots * maxBatch + int(m_inFlight.size()));
+    // In the order made; one operation per message at a time, so two changes of one message never
+    // overtake each other inside a batch (its items run in any order)
+    QList<OperationRow> ops;
+    QList<GraphRequestSpec> specs;
+    QSet<QString> targets;
     for (const OperationRow &op : due) {
-        if (slots <= 0) {
-            break;
-        }
-        if (m_inFlight.contains(op.id)) {
+        if (m_inFlight.contains(op.id) || targets.contains(op.target)) {
             continue;
         }
-        const QJsonObject payload = payloadOf(op);
-        const QString base = m_ctx->root + QStringLiteral("/messages/") + op.target;
         GraphRequestSpec spec;
-        spec.headers = {Prefer::header({Prefer::immutableId()}), {QByteArrayLiteral("Content-Type"), QByteArrayLiteral("application/json")}};
-        QJsonObject body;
-        if (op.kind == QLatin1String("read")) {
-            spec.verb = "PATCH";
-            body.insert(QStringLiteral("isRead"), payload.value(QLatin1String("value")).toBool());
-            // Probed 2026-11-16: Exchange sends a requested read receipt as soon as isRead turns
-            // true; with PR_READ_RECEIPT_REQUESTED cleared in the same PATCH it sends none
-            if (payload.value(QLatin1String("noReceipt")).toBool() && payload.value(QLatin1String("value")).toBool()) {
-                body.insert(QStringLiteral("singleValueExtendedProperties"),
-                            QJsonArray{QJsonObject{{QStringLiteral("id"), QStringLiteral("Boolean 0x0029")}, {QStringLiteral("value"), QStringLiteral("false")}}});
-            }
-        } else if (op.kind == QLatin1String("flag")) {
-            spec.verb = "PATCH";
-            QJsonObject flag{{QStringLiteral("flagStatus"), flagName(payload.value(QLatin1String("value")).toInt())}};
-            // Follow-up dates (docs/PHASE9.md): whole days, in UTC as Outlook writes them
-            if (payload.contains(QLatin1String("due"))) {
-                auto day = [](qint64 ms) {
-                    const QDate date = QDateTime::fromMSecsSinceEpoch(ms).date();
-                    return QJsonObject{{QStringLiteral("dateTime"), QString(date.toString(Qt::ISODate) + QStringLiteral("T00:00:00"))}, {QStringLiteral("timeZone"), QStringLiteral("UTC")}};
-                };
-                flag.insert(QStringLiteral("startDateTime"), day(payload.value(QLatin1String("start")).toInteger()));
-                flag.insert(QStringLiteral("dueDateTime"), day(payload.value(QLatin1String("due")).toInteger()));
-            }
-            body.insert(QStringLiteral("flag"), flag);
-        } else if (op.kind == QLatin1String("focus")) {
-            spec.verb = "PATCH";
-            body.insert(QStringLiteral("inferenceClassification"), payload.value(QLatin1String("value")).toBool() ? QStringLiteral("focused") : QStringLiteral("other"));
-        } else if (op.kind == QLatin1String("categories")) {
-            spec.verb = "PATCH";
-            body.insert(QStringLiteral("categories"), payload.value(QLatin1String("value")));
-        } else if (op.kind == QLatin1String("move")) {
-            spec.verb = "POST";
-            spec.pathOrUrl = base + QStringLiteral("/move");
-            body.insert(QStringLiteral("destinationId"), payload.value(QLatin1String("destination")).toString());
-        } else if (op.kind == QLatin1String("delete")) {
-            spec.verb = "DELETE";
-            spec.headers.removeLast();
-        } else {
+        if (!requestFor(op, &spec)) {
             qCWarning(GRAPHMAIL) << "Dropping an operation of unknown kind" << op.kind;
             m_ctx->store->removeOperation(op.id);
             continue;
         }
-        if (spec.pathOrUrl.isEmpty()) {
-            spec.pathOrUrl = base;
-        }
-        if (!body.isEmpty()) {
-            spec.body = QJsonDocument(body).toJson(QJsonDocument::Compact);
-        }
-        m_inFlight.insert(op.id);
-        --slots;
-        GraphRequest *request = m_ctx->client->start(spec);
-        connect(request, &GraphRequest::finished, this, [this, request, op] {
-            const GraphResponse response = request->response();
-            request->deleteLater();
-            m_inFlight.remove(op.id);
-            finished(op, response);
-        });
+        targets.insert(op.target);
+        ops.append(op);
+        specs.append(spec);
     }
+    if (ops.size() == 1) {
+        sendOne(ops.constFirst(), specs.constFirst());
+        return;
+    }
+    // Several: one batch at a time (Exchange runs its items concurrently); the slots that are left
+    // wait for it, so the mailbox is not throttled
+    if (ops.size() > 1 && !m_batchInFlight) {
+        const qsizetype n = std::min<qsizetype>(maxBatch, ops.size());
+        sendBatch(ops.first(n), specs.first(n));
+    }
+}
+
+void OperationQueue::sendOne(const OperationRow &op, const GraphRequestSpec &spec)
+{
+    m_inFlight.insert(op.id);
+    ++m_requests;
+    GraphRequest *request = m_ctx->client->start(spec);
+    connect(request, &GraphRequest::finished, this, [this, request, op] {
+        const GraphResponse response = request->response();
+        request->deleteLater();
+        m_inFlight.remove(op.id);
+        --m_requests;
+        finished(op, response);
+    });
+}
+
+void OperationQueue::sendBatch(const QList<OperationRow> &ops, const QList<GraphRequestSpec> &specs)
+{
+    // Graph's JSON batching: the items' urls relative to the version root, as our paths are
+    QJsonArray requests;
+    for (qsizetype i = 0; i < ops.size(); ++i) {
+        const GraphRequestSpec &spec = specs.at(i);
+        QJsonObject headers;
+        for (const auto &[name, value] : spec.headers) {
+            headers.insert(QString::fromLatin1(name), QString::fromLatin1(value));
+        }
+        QJsonObject item{{QStringLiteral("id"), QString::number(i)},
+                         {QStringLiteral("method"), QString::fromLatin1(spec.verb)},
+                         {QStringLiteral("url"), spec.pathOrUrl},
+                         {QStringLiteral("headers"), headers}};
+        if (!spec.body.isEmpty()) {
+            item.insert(QStringLiteral("body"), QJsonDocument::fromJson(spec.body).object());
+        }
+        requests.append(item);
+        m_inFlight.insert(ops.at(i).id);
+    }
+    GraphRequestSpec batch;
+    batch.verb = "POST";
+    batch.pathOrUrl = QStringLiteral("/$batch");
+    batch.headers = {{QByteArrayLiteral("Content-Type"), QByteArrayLiteral("application/json")}};
+    batch.body = QJsonDocument(QJsonObject{{QStringLiteral("requests"), requests}}).toJson(QJsonDocument::Compact);
+    ++m_requests;
+    m_batchInFlight = true;
+    GraphRequest *request = m_ctx->client->start(batch);
+    connect(request, &GraphRequest::finished, this, [this, request, ops] {
+        const GraphResponse response = request->response();
+        request->deleteLater();
+        --m_requests;
+        m_batchInFlight = false;
+        for (const OperationRow &op : ops) {
+            m_inFlight.remove(op.id);
+        }
+        // The call failed as a whole (network, throttled, refused): each operation as if it got
+        // that answer; a transient one is tried again later
+        if (!response.ok()) {
+            for (const OperationRow &op : ops) {
+                finished(op, response);
+            }
+            return;
+        }
+        QHash<int, GraphResponse> answers;
+        const QJsonArray responses = response.json().value(QLatin1String("responses")).toArray();
+        for (const QJsonValue &v : responses) {
+            const QJsonObject r = v.toObject();
+            GraphResponse item;
+            item.status = r.value(QLatin1String("status")).toInt();
+            const QJsonValue body = r.value(QLatin1String("body"));
+            item.body = body.isObject() ? QJsonDocument(body.toObject()).toJson(QJsonDocument::Compact) : body.toString().toUtf8();
+            const QJsonObject headers = r.value(QLatin1String("headers")).toObject();
+            for (auto it = headers.begin(); it != headers.end(); ++it) {
+                item.headers.append({it.key().toLatin1(), it.value().toVariant().toString().toLatin1()});
+            }
+            answers.insert(r.value(QLatin1String("id")).toString().toInt(), item);
+        }
+        for (qsizetype i = 0; i < ops.size(); ++i) {
+            // An item without an answer: as a server error, tried again later
+            finished(ops.at(i), answers.value(int(i), GraphResponse{503, {}, QStringLiteral("no answer in the batch"), {}}));
+        }
+        // The next batch right away, in the slot this one freed, instead of at the next tick
+        QMetaObject::invokeMethod(this, [this] {
+            process(1);
+        }, Qt::QueuedConnection);
+    });
 }
 
 bool OperationQueue::isInFlight(qint64 op) const
@@ -382,7 +492,11 @@ void OperationQueue::finished(const OperationRow &op, const GraphResponse &respo
     }
     const bool transient = response.isNetworkError() || response.status == 408 || response.status == 429 || response.status >= 500;
     if (transient) {
-        const qint64 delay = std::min(maxRetryMs, firstRetryMs << std::min(op.attempts, 10));
+        qint64 delay = std::min(maxRetryMs, firstRetryMs << std::min(op.attempts, 10));
+        // Throttled (also an item of a batch): as soon as Exchange says, not the general backoff
+        if (const QByteArray after = response.header("Retry-After"); (response.status == 429 || response.status == 503) && !after.isEmpty()) {
+            delay = std::clamp<qint64>(after.toLongLong() * 1000, 1000, maxRetryMs);
+        }
         const qint64 now = m_ctx->now ? m_ctx->now() : QDateTime::currentMSecsSinceEpoch();
         store->retryOperationLater(op.id, op.attempts + 1, now + delay, response.userMessage());
         if (response.isNetworkError()) {

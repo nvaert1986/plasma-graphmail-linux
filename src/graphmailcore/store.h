@@ -318,6 +318,10 @@ public:
     // ListRow::folder is set.
     QList<ListRow> search(const SearchQuery &query, const QList<qint64> &folders, int limit, const QList<qint64> &onlyIds = {}) const;
     QHash<qint64, int> unreadCounts() const;
+    // Messages per folder as the folder pane shows them (0.14.8): counted in the cache once a folder
+    // is fully synced (it holds every message's header then, and follows a move at once), Graph's
+    // count while its first sync still runs
+    QHash<qint64, int> totalCounts() const;
     QList<qint64> conversation(const QString &conversationId) const;
     // Messages of these conversations outside the given folders, in one query (Ignore Conversation's
     // sweep after every sync): id, folder and whether an operation is pending

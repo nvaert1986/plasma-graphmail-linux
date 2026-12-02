@@ -7,6 +7,7 @@
 #include "throttle.h"
 #include "tokenprovider.h"
 
+#include <QDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -192,6 +193,81 @@ private Q_SLOTS:
         QVERIFY(seen.value("POST").endsWith(R"( {"actions":{"markAsRead":true},"displayName":"B"})"));
         QVERIFY(seen.value("PATCH").contains("/messageRules/R1 {\"isEnabled\":false}"));
         QVERIFY(seen.value("DELETE").contains("/messageRules/R1"));
+        worker.stop();
+    }
+
+    // 0.14.8: a folder moved, renamed or deleted is in the cache (and the folder pane redraws) as
+    // soon as Microsoft 365 answers; the tree's delta, which can lag behind under load, is not
+    // waited for (here it never answers)
+    void folderChangesShowAtOnce()
+    {
+        FakeGraphServer server;
+        QStringList asked;
+        server.handler = [&asked](const FakeRequest &r) {
+            asked.append(QString::fromUtf8(r.verb + ' ' + r.target));
+            if (r.verb == "POST" && r.target.endsWith("/move")) {
+                return jsonReply(201, R"({"id":"x"})");
+            }
+            if (r.verb == "PATCH" && r.target.contains("/mailFolders/F-a")) {
+                return jsonReply(200, R"({"id":"F-a"})");
+            }
+            return jsonReply(404, R"({"error":{"code":"ErrorItemNotFound","message":"m"}})");
+        };
+        MailboxConfig config;
+        config.account = QStringLiteral("acc");
+        config.mailbox = QStringLiteral("me");
+        config.root = QStringLiteral("/me");
+        config.cacheDir = dir.path() + QStringLiteral("/worker-%1").arg(++counter);
+        config.baseUrl = server.baseUrl();
+        config.todo = false;
+        config.calendar = false;
+        config.contacts = false;
+        config.typeCheckDelaySeconds = 3600;
+        qint64 a = 0;
+        qint64 b = 0;
+        {
+            QDir().mkpath(config.cacheDir);
+            Store seed;
+            QString error;
+            QVERIFY(seed.open(config.cacheDir + QStringLiteral("/cache.db"), Store::Mode::ReadWrite, &error));
+            seed.upsertFolder({0, QStringLiteral("F-inbox"), QStringLiteral("ROOT"), QStringLiteral("Inbox"), QStringLiteral("inbox"), 0, 0});
+            seed.upsertFolder({0, QStringLiteral("F-deleted"), QStringLiteral("ROOT"), QStringLiteral("Deleted Items"), QStringLiteral("deleteditems"), 0, 0});
+            a = seed.upsertFolder({0, QStringLiteral("F-a"), QStringLiteral("ROOT"), QStringLiteral("Projects"), {}, 0, 0});
+            b = seed.upsertFolder({0, QStringLiteral("F-b"), QStringLiteral("ROOT"), QStringLiteral("Archive 2025"), {}, 0, 0});
+        }
+        MailboxWorker worker(config, &tokens);
+        QSignalSpy answers(&worker, &MailboxWorker::queryAnswered);
+        QSignalSpy changed(&worker, &MailboxWorker::collectionChanged);
+        worker.start();
+        Store reader;
+        QString error;
+        QVERIFY(reader.open(config.cacheDir + QStringLiteral("/cache.db"), Store::Mode::ReadOnly, &error));
+        auto treeSignals = [&changed] {
+            return std::count_if(changed.cbegin(), changed.cend(), [](const QList<QVariant> &args) {
+                return args.at(2).toString() == QLatin1String("tree");
+            });
+        };
+        auto ask = [&](quint64 id, const QJsonObject &args) {
+            worker.query(id, QStringLiteral("folderChange"), QString::fromUtf8(QJsonDocument(args).toJson(QJsonDocument::Compact)));
+            QTRY_VERIFY_WITH_TIMEOUT(std::any_of(answers.cbegin(), answers.cend(), [id](const QList<QVariant> &r) {
+                return r.at(0).toULongLong() == id;
+            }), 10000);
+        };
+        // Into another folder
+        const auto before = treeSignals();
+        ask(1, {{QStringLiteral("folder"), a}, {QStringLiteral("action"), QStringLiteral("move")}, {QStringLiteral("target"), b}});
+        QCOMPARE(reader.folder(a)->parentGraphId, QStringLiteral("F-b"));
+        QCOMPARE(treeSignals(), before + 1);
+        // Back to the top of the mailbox: the Inbox's parent
+        ask(2, {{QStringLiteral("folder"), a}, {QStringLiteral("action"), QStringLiteral("move")}, {QStringLiteral("target"), 0}});
+        QCOMPARE(reader.folder(a)->parentGraphId, QStringLiteral("ROOT"));
+        // Renamed
+        ask(3, {{QStringLiteral("folder"), a}, {QStringLiteral("action"), QStringLiteral("rename")}, {QStringLiteral("name"), QStringLiteral("Projects 2026")}});
+        QCOMPARE(reader.folder(a)->name, QStringLiteral("Projects 2026"));
+        // Deleted: under Deleted Items
+        ask(4, {{QStringLiteral("folder"), b}, {QStringLiteral("action"), QStringLiteral("delete")}});
+        QCOMPARE(reader.folder(b)->parentGraphId, QStringLiteral("F-deleted"));
+        QVERIFY(asked.contains(QStringLiteral("POST /v1.0/me/mailFolders/F-a/move")));
         worker.stop();
     }
 

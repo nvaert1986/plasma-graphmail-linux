@@ -71,6 +71,7 @@
 #include <KToolBar>
 
 #include <QAction>
+#include <QProgressBar>
 #include <QScrollBar>
 #include <QDesktopServices>
 #include <QStandardPaths>
@@ -376,6 +377,11 @@ MainWindow::MainWindow(MailboxSet *mailboxes, DaemonClient *daemon, QWidget *par
     m_readingSplitter->hide();
     setCentralWidget(central);
     statusBar()->addWidget(m_status, 1);
+    m_sendProgress = new QProgressBar(this);
+    m_sendProgress->setMaximumWidth(260);
+    m_sendProgress->setTextVisible(true);
+    m_sendProgress->hide();
+    statusBar()->addPermanentWidget(m_sendProgress);
     m_connection = new QToolButton(this);
     m_connection->setAutoRaise(true);
     m_connection->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -3786,8 +3792,17 @@ void MainWindow::updateStatus()
     } else {
         text = i18nc("@info:status", "Connected");
     }
+    // A batch of moves, deletes or read marks on its way: a progress bar counts them down
     if (pending > 0) {
-        text += QStringLiteral("  -  ") + i18ncp("@info:status", "%1 change waiting to be sent", "%1 changes waiting to be sent", pending);
+        m_pendingPeak = std::max(m_pendingPeak, pending);
+        m_sendProgress->setRange(0, m_pendingPeak);
+        m_sendProgress->setValue(m_pendingPeak - pending);
+        m_sendProgress->setFormat(i18nc("@info:progress %1 sent, %2 in all", "Sending changes: %1 of %2", m_pendingPeak - pending, m_pendingPeak));
+        m_sendProgress->setToolTip(i18ncp("@info:tooltip", "%1 change is waiting to be sent to Microsoft 365", "%1 changes are waiting to be sent to Microsoft 365", pending));
+        m_sendProgress->show();
+    } else {
+        m_pendingPeak = 0;
+        m_sendProgress->hide();
     }
     if (outgoing > 0) {
         text += QStringLiteral("  -  ") + i18ncp("@info:status", "%1 message being sent", "%1 messages being sent", outgoing);
@@ -4656,6 +4671,8 @@ void MainWindow::moveFolderTo(const QString &mailboxKey, qint64 folder, qint64 t
     if (target != 0 && !into) {
         return;
     }
+    // Said at once; the folder pane follows when Microsoft 365 has moved it
+    m_status->setText(i18nc("@info:status %1 a folder", "Moving folder %1...", row->name));
     folderChange(mailboxKey,
                  QStringLiteral("folderChange"),
                  {{QStringLiteral("folder"), folder}, {QStringLiteral("action"), QStringLiteral("move")}, {QStringLiteral("target"), target}},

@@ -419,6 +419,46 @@ private Q_SLOTS:
         // B is gone from the listing
         result = runSync(sync);
         QCOMPARE(int(result.outcome), int(SyncResult::Outcome::Done));
+
+        // 0.14.8: a folder moved under another one is a change of the tree (the folder pane
+        // redraws); before, only names and counts were
+        server->handler = [&](const FakeRequest &r) -> FakeReply {
+            auto folder = [](const QString &id, const QString &name, int total, int unread, const QString &parent) {
+                return QJsonObject{{QStringLiteral("id"), id},
+                                   {QStringLiteral("displayName"), name},
+                                   {QStringLiteral("parentFolderId"), parent},
+                                   {QStringLiteral("totalItemCount"), total},
+                                   {QStringLiteral("unreadItemCount"), unread}};
+            };
+            if (QString::fromUtf8(r.target).startsWith(QLatin1String("/v1.0/me/mailFolders/delta"))) {
+                return page({folder(QStringLiteral("A"), QStringLiteral("Inbox"), 11, 3, QStringLiteral("ROOT")), folder(QStringLiteral("D"), QStringLiteral("Moved"), 0, 0, QStringLiteral("A"))}, {},
+                            url(QStringLiteral("/tree4")));
+            }
+            return jsonReply(404, R"({"error":{"code":"ErrorFolderNotFound"}})");
+        };
+        store->upsertFolder({0, QStringLiteral("D"), QStringLiteral("ROOT"), QStringLiteral("Moved"), {}, 0, 0});
+        const qint64 d = store->folderByGraphId(QStringLiteral("D"))->id;
+        result = runSync(sync);
+        QCOMPARE(result.foldersChanged, QList<qint64>{d});
+        QVERIFY(result.changes > 0);
+        QCOMPARE(store->folder(d)->parentGraphId, QStringLiteral("A"));
+
+        // Moved back to the top here, on Microsoft 365's answer, while a listing that started
+        // earlier still has it under A: the cache keeps the newer place. A listing that starts
+        // later takes Microsoft 365's again
+        qint64 clock = ctx.now();
+        ctx.now = [&clock] {
+            return clock;
+        };
+        FolderRow moved = *store->folder(d);
+        moved.parentGraphId = QStringLiteral("ROOT");
+        store->upsertFolder(moved);
+        ctx.folderWrites.insert(QStringLiteral("D"), clock);
+        result = runSync(sync);
+        QCOMPARE(store->folder(d)->parentGraphId, QStringLiteral("ROOT"));
+        clock += 1000;
+        result = runSync(sync);
+        QCOMPARE(store->folder(d)->parentGraphId, QStringLiteral("A"));
         QVERIFY(!store->folderByGraphId(QStringLiteral("B")).has_value());
         QCOMPARE(store->folderByGraphId(QStringLiteral("A"))->unread, 3);
         // Well-known names were resolved only once

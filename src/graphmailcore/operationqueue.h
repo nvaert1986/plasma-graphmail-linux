@@ -38,9 +38,16 @@ public:
 
     // After Graph updated a message: queued local changes win until they are sent
     void reapply(const QString &graphId);
-    // Sends due operations, at most `slots` at a time
+    // Sends due operations, at most `slots` requests at a time. Several due operations go as one
+    // $batch call of up to maxBatch (0.14.8: one request each made big moves slow); one batch at a
+    // time, as Exchange runs a batch's items at once
     void process(int slots);
+    // Requests on their way (a batch counts once), for the mailbox's concurrency
     int inFlight() const;
+    static constexpr int maxBatch = 20;
+    // While held, no new request starts (one on its way finishes): a change the user waits for in
+    // the window (a folder move) goes first instead of between back-to-back batches. Counted.
+    void hold(bool on);
 
     // Discard in the "Waiting to be sent" window: the change is undone locally and dropped;
     // false while it is on its way
@@ -60,9 +67,18 @@ private:
     bool apply(const OperationRow &op, bool previous);
     void finished(const OperationRow &op, const GraphResponse &response);
     void clearPendingIfDone(const QString &graphId);
+    // The request for one operation; false for an unknown kind
+    bool requestFor(const OperationRow &op, GraphCore::GraphRequestSpec *spec) const;
+    void sendOne(const OperationRow &op, const GraphCore::GraphRequestSpec &spec);
+    void sendBatch(const QList<OperationRow> &ops, const QList<GraphCore::GraphRequestSpec> &specs);
 
     SyncContext *m_ctx;
+    // Operations on their way
     QSet<qint64> m_inFlight;
+    // Requests on their way, and whether one is a batch
+    int m_requests = 0;
+    bool m_batchInFlight = false;
+    int m_holds = 0;
 };
 
 }

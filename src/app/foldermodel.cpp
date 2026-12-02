@@ -157,6 +157,7 @@ void FolderModel::reload()
         if (Store *store = m_mailboxes->store(info.key())) {
             const QList<FolderRow> folders = store->folders();
             const QHash<qint64, int> unread = store->unreadCounts();
+            const QHash<qint64, int> totals = store->totalCounts();
             QHash<QString, Node *> byGraphId;
             std::vector<std::unique_ptr<Node>> nodes;
             for (const FolderRow &f : folders) {
@@ -167,7 +168,7 @@ void FolderModel::reload()
                 node->name = f.name;
                 node->wellKnown = f.wellKnown;
                 node->unread = unread.value(f.id);
-                node->total = f.total;
+                node->total = totals.value(f.id, f.total);
                 byGraphId.insert(f.graphId, node.get());
                 nodes.push_back(std::move(node));
             }
@@ -322,10 +323,7 @@ void FolderModel::updateCounts(const QString &mailboxKey)
         return;
     }
     const QHash<qint64, int> unread = store->unreadCounts();
-    QHash<qint64, int> totals;
-    for (const FolderRow &f : store->folders()) {
-        totals.insert(f.id, f.total);
-    }
+    const QHash<qint64, int> totals = store->totalCounts();
     std::function<void(Node *)> visit = [&](Node *node) {
         for (auto &child : node->children) {
             if (!child->isMailbox && child->mailboxKey == mailboxKey) {
