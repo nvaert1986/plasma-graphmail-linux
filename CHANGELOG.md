@@ -4,6 +4,21 @@ All notable changes to Graph Mail (plasma-graphmail-linux). The suite's apps sha
 (0.14 with plasma-graphcore-linux 0.14); the third number counts fixes. Fixes for a series go on its
 branch (`0.14`).
 
+## 0.14.9 (2026-12-07)
+
+**Added**
+- Edit Original in Reply and Forward, as in Outlook: the original message moves into your text, so you can
+  change or shorten it. It asks first, because a complex layout (tables, colours, fonts) can change; by
+  default the original stays under your text as it is.
+- An invitation shows your own calendar around the meeting's time under its meeting bar, as in Outlook,
+  with the meeting highlighted, and the bar says what it overlaps ("Overlaps with: Planning"). A click on
+  an appointment opens it; a click elsewhere opens the calendar on that day.
+
+**Fixed**
+- Increase List Level and Decrease List Level stayed greyed out in every list while writing a message, and
+  Tab typed a tab in a list item. The buttons now follow the cursor, and Tab and Shift+Tab raise and lower
+  the level of a list item, as in Outlook. In plain text the formatting buttons are now off.
+
 ## 0.14.8 (2026-12-02)
 
 **Added**

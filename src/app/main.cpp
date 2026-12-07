@@ -318,6 +318,7 @@ int main(int argc, char **argv)
         {QStringLiteral("compose-drop"), i18n("With --compose: drop these files (comma separated) on the text and log the result (tests)"), QStringLiteral("files")},
         {QStringLiteral("compose-html"), i18n("With --compose: insert the HTML of this file as a paste and log its pictures (tests)"), QStringLiteral("file")},
         {QStringLiteral("compose-keys"), i18n("With --compose: play these keys on the text and log every undo (tests)"), QStringLiteral("keys")},
+        {QStringLiteral("compose-edit-original"), i18n("With --compose reply or forward: Edit Original after the original is shown; counts are logged (tests)")},
         {QStringLiteral("compose-type"), i18n("With --compose: type this into the text and log the links in it (tests)"), QStringLiteral("text")},
         {QStringLiteral("compose-narrow"), i18n("With --compose: a narrow composer window (tests)")},
         {QStringLiteral("compose-check-names"), i18n("With --compose: run Check Names on the recipients, logged (tests)")},
@@ -1239,6 +1240,11 @@ int main(int argc, char **argv)
                     qWarning().noquote() << "html test:" << composer->imagesForTests().join(QStringLiteral(" ;; "));
                 });
             }
+            if (parser.isSet(QStringLiteral("compose-edit-original"))) {
+                QTimer::singleShot(3000, composer, [composer] {
+                    qWarning().noquote() << "edit original test:" << composer->editOriginalForTests();
+                });
+            }
             if (parser.isSet(QStringLiteral("compose-keys"))) {
                 QTimer::singleShot(1500, composer, [composer, keys = parser.value(QStringLiteral("compose-keys"))] {
                     qWarning().noquote() << "keys test:" << composer->keysForTests(keys).join(QStringLiteral(" ;; "));
@@ -1411,7 +1417,7 @@ int main(int argc, char **argv)
             || parser.isSet(QStringLiteral("sharing")) || parser.isSet(QStringLiteral("share-calendar")) || parser.isSet(QStringLiteral("share-role"))
             || parser.isSet(QStringLiteral("share-remove")) || (parser.isSet(QStringLiteral("compose-to")) && !parser.isSet(QStringLiteral("compose-send")))
             || parser.isSet(QStringLiteral("undo-send")) || parser.isSet(QStringLiteral("photo")) || parser.isSet(QStringLiteral("forward-contact"))
-            || parser.isSet(QStringLiteral("preview-attachment")) || parser.isSet(QStringLiteral("compose-html"));
+            || parser.isSet(QStringLiteral("preview-attachment")) || parser.isSet(QStringLiteral("compose-html")) || parser.isSet(QStringLiteral("compose-edit-original"));
         QTimer::singleShot(slow ? 9000 : 2500, window, [window, target, fallback, file, pdf] {
             // The whole window: a module in the shell is grabbed with its navigation bar
             QWidget *picture = lateShown() ? lateShown().data() : (target ? target.data() : fallback);

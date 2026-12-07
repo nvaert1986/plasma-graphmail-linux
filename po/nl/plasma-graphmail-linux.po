@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: plasma-graphmail-linux\n"
-"PO-Revision-Date: 2026-12-02 16:07+0100\n"
+"PO-Revision-Date: 2026-12-07 15:40+0100\n"
 "Last-Translator: plasma-graphmail-linux contributors\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -486,7 +486,7 @@ msgctxt "@label:listbox"
 msgid "Calendar:"
 msgstr "Agenda:"
 
-#: src/app/calendarexport.cpp:82 src/app/mainwindow.cpp:868
+#: src/app/calendarexport.cpp:82 src/app/mainwindow.cpp:875
 #, kde-format
 msgctxt "@label:chooser"
 msgid "From:"
@@ -880,7 +880,7 @@ msgid "New Event"
 msgstr "Nieuwe afspraak"
 
 #: src/app/calendarwindow.cpp:285 src/app/contactswindow.cpp:291
-#: src/app/mainwindow.cpp:993 src/app/taskswindow.cpp:321
+#: src/app/mainwindow.cpp:1000 src/app/taskswindow.cpp:321
 #, kde-format
 msgctxt "@action short toolbar text"
 msgid "New"
@@ -959,7 +959,7 @@ msgctxt "@action"
 msgid "Mail"
 msgstr "E-mail"
 
-#: src/app/calendarwindow.cpp:379 src/app/mainwindow.cpp:1045
+#: src/app/calendarwindow.cpp:379 src/app/mainwindow.cpp:1052
 #: src/app/taskswindow.cpp:342
 #, kde-format
 msgctxt "@action"
@@ -967,13 +967,13 @@ msgid "Contacts"
 msgstr "Contactpersonen"
 
 #: src/app/calendarwindow.cpp:379 src/app/contactswindow.cpp:322
-#: src/app/mainwindow.cpp:1050
+#: src/app/mainwindow.cpp:1057
 #, kde-format
 msgctxt "@action"
 msgid "Tasks"
 msgstr "Taken"
 
-#: src/app/calendarwindow.cpp:392 src/app/mainwindow.cpp:526
+#: src/app/calendarwindow.cpp:392 src/app/mainwindow.cpp:533
 #, kde-format
 msgctxt "@action"
 msgid "Sync"
@@ -1076,7 +1076,7 @@ msgid "Calendar files (*.ics)"
 msgstr "Agendabestanden (*.ics)"
 
 #: src/app/calendarwindow.cpp:903 src/app/eventattachments.cpp:258
-#: src/app/readingpane.cpp:741
+#: src/app/readingpane.cpp:759
 #, kde-format
 msgctxt "@info"
 msgid "Could not save %1: %2"
@@ -1254,35 +1254,35 @@ msgid "Delete Event"
 msgstr "Afspraak verwijderen"
 
 #: src/app/calendarwindow.cpp:1398 src/app/calendarwindow.cpp:1467
-#: src/app/eventdialog.cpp:1052 src/app/readingpane.cpp:442
+#: src/app/eventdialog.cpp:1052 src/app/readingpane.cpp:460
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Send the Response Now"
 msgstr "Het antwoord nu verzenden"
 
 #: src/app/calendarwindow.cpp:1399 src/app/calendarwindow.cpp:1470
-#: src/app/eventdialog.cpp:1053 src/app/readingpane.cpp:443
+#: src/app/eventdialog.cpp:1053 src/app/readingpane.cpp:461
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Edit the Response Before Sending..."
 msgstr "Het antwoord bewerken voor verzenden..."
 
 #: src/app/calendarwindow.cpp:1400 src/app/calendarwindow.cpp:1473
-#: src/app/eventdialog.cpp:1054 src/app/readingpane.cpp:444
+#: src/app/eventdialog.cpp:1054 src/app/readingpane.cpp:462
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Do Not Send a Response"
 msgstr "Geen antwoord verzenden"
 
 #: src/app/calendarwindow.cpp:1410 src/app/eventdialog.cpp:1062
-#: src/app/readingpane.cpp:454
+#: src/app/readingpane.cpp:472
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Message to the organizer:"
 msgstr "Bericht aan de organisator:"
 
 #: src/app/calendarwindow.cpp:1410 src/app/eventdialog.cpp:1062
-#: src/app/readingpane.cpp:454
+#: src/app/readingpane.cpp:472
 #, kde-format
 msgctxt "@title:window"
 msgid "Response"
@@ -1294,14 +1294,14 @@ msgctxt "@action:inmenu"
 msgid "Join Teams Meeting"
 msgstr "Deelnemen aan Teams-vergadering"
 
-#: src/app/calendarwindow.cpp:1435 src/app/mainwindow.cpp:2832
+#: src/app/calendarwindow.cpp:1435 src/app/mainwindow.cpp:2839
 #, kde-format
 msgctxt "@title:menu"
 msgid "Categorize"
 msgstr "Categoriseren"
 
 #: src/app/calendarwindow.cpp:1450 src/app/categorylist.cpp:120
-#: src/app/mainwindow.cpp:904 src/app/mainwindow.cpp:2744
+#: src/app/mainwindow.cpp:911 src/app/mainwindow.cpp:2751
 #, kde-format
 msgctxt "@item:inmenu"
 msgid "(no categories)"
@@ -1414,7 +1414,7 @@ msgid "New"
 msgstr "Nieuw"
 
 #: src/app/categoriesdialog.cpp:63 src/app/contactswindow.cpp:126
-#: src/app/eventdialog.cpp:254 src/app/mainwindow.cpp:2667
+#: src/app/eventdialog.cpp:254 src/app/mainwindow.cpp:2674
 #: src/app/quicksteps.cpp:124 src/app/rulesdialog.cpp:414
 #: src/app/signaturedialog.cpp:107 src/app/taskswindow.cpp:115
 #: src/app/waitingwindow.cpp:91
@@ -1854,49 +1854,49 @@ msgctxt "@action:inmenu"
 msgid "More Colors..."
 msgstr "Meer kleuren..."
 
-#: src/app/composer.cpp:151
+#: src/app/composer.cpp:153
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Bcc:"
 msgstr "BCC:"
 
-#: src/app/composer.cpp:153
+#: src/app/composer.cpp:155
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Reply to:"
 msgstr "Antwoorden aan:"
 
-#: src/app/composer.cpp:178
+#: src/app/composer.cpp:180
 #, kde-format
 msgctxt "@label:listbox"
 msgid "From:"
 msgstr "Van:"
 
-#: src/app/composer.cpp:179
+#: src/app/composer.cpp:181
 #, kde-format
 msgctxt "@label:textbox"
 msgid "To:"
 msgstr "Aan:"
 
-#: src/app/composer.cpp:180
+#: src/app/composer.cpp:182
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Cc:"
 msgstr "CC:"
 
-#: src/app/composer.cpp:183
+#: src/app/composer.cpp:185
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Subject:"
 msgstr "Onderwerp:"
 
-#: src/app/composer.cpp:197
+#: src/app/composer.cpp:199
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Remove Attachment"
 msgstr "Bijlage verwijderen"
 
-#: src/app/composer.cpp:215 src/app/signaturedialog.cpp:170
+#: src/app/composer.cpp:217 src/app/signaturedialog.cpp:170
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -1915,235 +1915,249 @@ msgstr[1] ""
 "afbeeldingen als koppelingen die alleen in de browser werken: sla ze daar op "
 "en voeg ze toe met Afbeelding invoegen."
 
-#: src/app/composer.cpp:218 src/app/signaturedialog.cpp:173
+#: src/app/composer.cpp:220 src/app/signaturedialog.cpp:173
 #, kde-format
 msgctxt "@title:window"
 msgid "Pasted Pictures"
 msgstr "Geplakte afbeeldingen"
 
-#: src/app/composer.cpp:340
+#: src/app/composer.cpp:232 src/app/composer.cpp:971
+#, kde-format
+msgctxt "@action:button"
+msgid "Edit Original"
+msgstr "Origineel bewerken"
+
+#: src/app/composer.cpp:233
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Move the original message into your text, to change or shorten it"
+msgstr ""
+"Het oorspronkelijke bericht naar uw tekst verplaatsen om het te wijzigen of "
+"in te korten"
+
+#: src/app/composer.cpp:350
 #, kde-format
 msgctxt "@info"
 msgid "Exchange did not accept this message: %1"
 msgstr "Exchange heeft dit bericht niet geaccepteerd: %1"
 
-#: src/app/composer.cpp:370
+#: src/app/composer.cpp:380
 #, kde-format
 msgctxt "@action"
 msgid "Spelling Language"
 msgstr "Spellingstaal"
 
-#: src/app/composer.cpp:376
+#: src/app/composer.cpp:386
 #, kde-format
 msgctxt "@action"
 msgid "Send"
 msgstr "Verzenden"
 
-#: src/app/composer.cpp:425
+#: src/app/composer.cpp:435
 #, kde-format
 msgctxt "@action"
 msgid "Check Names"
 msgstr "Namen controleren"
 
-#: src/app/composer.cpp:433
+#: src/app/composer.cpp:443
 #, kde-format
 msgctxt "@action"
 msgid "Save Draft"
 msgstr "Concept opslaan"
 
-#: src/app/composer.cpp:441
+#: src/app/composer.cpp:451
 #, kde-format
 msgctxt "@action"
 msgid "Attach File..."
 msgstr "Bestand bijvoegen..."
 
-#: src/app/composer.cpp:442
+#: src/app/composer.cpp:452
 #, kde-format
 msgctxt "@action short toolbar text"
 msgid "Attach"
 msgstr "Bijvoegen"
 
-#: src/app/composer.cpp:446 src/app/mainwindow.cpp:1806
+#: src/app/composer.cpp:456 src/app/mainwindow.cpp:1813
 #, kde-format
 msgctxt "@title:window"
 msgid "Attach Files"
 msgstr "Bestanden bijvoegen"
 
-#: src/app/composer.cpp:451
+#: src/app/composer.cpp:461
 #, kde-format
 msgctxt "@action"
 msgid "Attach from OneDrive or SharePoint..."
 msgstr "Bijvoegen uit OneDrive of SharePoint..."
 
-#: src/app/composer.cpp:457
+#: src/app/composer.cpp:467
 #, kde-format
 msgctxt "@action"
 msgid "Discard"
 msgstr "Negeren"
 
-#: src/app/composer.cpp:461
+#: src/app/composer.cpp:471
 #, kde-format
 msgctxt "@info"
 msgid "Discard this message? It is deleted from Drafts too."
 msgstr "Dit bericht negeren? Het wordt ook uit Concepten verwijderd."
 
-#: src/app/composer.cpp:462
+#: src/app/composer.cpp:472
 #, kde-format
 msgctxt "@title:window"
 msgid "Discard Message"
 msgstr "Bericht negeren"
 
-#: src/app/composer.cpp:469
+#: src/app/composer.cpp:479
 #, kde-format
 msgctxt "@action"
 msgid "High Importance"
 msgstr "Urgentie: hoog"
 
-#: src/app/composer.cpp:471
+#: src/app/composer.cpp:481
 #, kde-format
 msgctxt "@action"
 msgid "Low Importance"
 msgstr "Urgentie: laag"
 
-#: src/app/composer.cpp:487
+#: src/app/composer.cpp:497
 #, kde-format
 msgctxt "@action"
 msgid "Request a Delivery Receipt"
 msgstr "Ontvangstbevestiging vragen"
 
-#: src/app/composer.cpp:489
+#: src/app/composer.cpp:499
 #, kde-format
 msgctxt "@action"
 msgid "Request a Read Receipt"
 msgstr "Leesbevestiging vragen"
 
-#: src/app/composer.cpp:491
+#: src/app/composer.cpp:501
 #, kde-format
 msgctxt "@action"
 msgid "Sensitivity"
 msgstr "Gevoeligheid"
 
-#: src/app/composer.cpp:492
+#: src/app/composer.cpp:502
 #, kde-format
 msgctxt "@item sensitivity"
 msgid "Normal"
 msgstr "Normaal"
 
-#: src/app/composer.cpp:492
+#: src/app/composer.cpp:502
 #, kde-format
 msgctxt "@item sensitivity"
 msgid "Personal"
 msgstr "Persoonlijk"
 
-#: src/app/composer.cpp:492
+#: src/app/composer.cpp:502
 #, kde-format
 msgctxt "@item sensitivity"
 msgid "Private"
 msgstr "Privé"
 
-#: src/app/composer.cpp:493
+#: src/app/composer.cpp:503
 #, kde-format
 msgctxt "@item sensitivity"
 msgid "Confidential"
 msgstr "Vertrouwelijk"
 
-#: src/app/composer.cpp:502
+#: src/app/composer.cpp:512
 #, kde-format
 msgctxt "@action"
 msgid "Save as Template..."
 msgstr "Opslaan als sjabloon..."
 
-#: src/app/composer.cpp:509
+#: src/app/composer.cpp:519
 #, kde-format
 msgctxt "@action"
 msgid "Plain Text"
 msgstr "Tekst zonder opmaak"
 
-#: src/app/composer.cpp:510
+#: src/app/composer.cpp:520
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Write this message without formatting"
 msgstr "Dit bericht zonder opmaak schrijven"
 
-#: src/app/composer.cpp:521
+#: src/app/composer.cpp:531
 #, kde-format
 msgctxt "@action"
 msgid "Show Bcc"
 msgstr "BCC weergeven"
 
-#: src/app/composer.cpp:529
+#: src/app/composer.cpp:539
 #, kde-format
 msgctxt "@action"
 msgid "Show Reply To"
 msgstr "Antwoorden aan tonen"
 
-#: src/app/composer.cpp:538
+#: src/app/composer.cpp:548
 #, kde-format
 msgctxt "@action"
 msgid "Signature"
 msgstr "Handtekening"
 
-#: src/app/composer.cpp:544
+#: src/app/composer.cpp:554
 #, kde-format
 msgctxt "@item:inmenu no signature"
 msgid "(None)"
 msgstr "(Geen)"
 
-#: src/app/composer.cpp:556
+#: src/app/composer.cpp:566
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Signatures..."
 msgstr "Handtekeningen..."
 
-#: src/app/composer.cpp:574
+#: src/app/composer.cpp:593
 #, kde-format
 msgctxt "@action"
 msgid "Insert Table..."
 msgstr "Tabel invoegen..."
 
-#: src/app/composer.cpp:575
+#: src/app/composer.cpp:594
 #, kde-format
 msgctxt "@action short toolbar text"
 msgid "Table"
 msgstr "Tabel"
 
-#: src/app/composer.cpp:622
+#: src/app/composer.cpp:641
 #, kde-format
 msgctxt "@action"
 msgid "Insert Emoji"
 msgstr "Emoji invoegen"
 
-#: src/app/composer.cpp:647
+#: src/app/composer.cpp:666
 #, kde-format
 msgctxt "@title:window"
 msgid "Print Draft"
 msgstr "Concept afdrukken"
 
-#: src/app/composer.cpp:652
+#: src/app/composer.cpp:671
 #, kde-format
 msgctxt "@action"
 msgid "Print Draft..."
 msgstr "Concept afdrukken..."
 
-#: src/app/composer.cpp:675
+#: src/app/composer.cpp:694
 #, kde-format
 msgctxt "@item:inlistbox"
 msgid "Other Address..."
 msgstr "Ander adres..."
 
-#: src/app/composer.cpp:726
+#: src/app/composer.cpp:745
 #, kde-format
 msgctxt "@title:window"
 msgid "Other From Address"
 msgstr "Ander Van-adres"
 
-#: src/app/composer.cpp:728
+#: src/app/composer.cpp:747
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Address to send from"
 msgstr "Adres om vanaf te verzenden"
 
-#: src/app/composer.cpp:730
+#: src/app/composer.cpp:749
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -2154,37 +2168,55 @@ msgstr ""
 "of Verzenden namens voor hebt. De verzonden kopie blijft in uw eigen "
 "Verzonden items."
 
-#: src/app/composer.cpp:1014
+#: src/app/composer.cpp:968
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The original message moves into your text, so you can change or shorten it. "
+"Its layout (tables, colours, fonts) can look different afterwards, also for "
+"the recipients."
+msgstr ""
+"Het oorspronkelijke bericht wordt naar uw tekst verplaatst, zodat u het kunt "
+"wijzigen of inkorten. De opmaak (tabellen, kleuren, lettertypen) kan daarna "
+"anders worden, ook bij de ontvangers."
+
+#: src/app/composer.cpp:970
+#, kde-format
+msgctxt "@title:window"
+msgid "Edit Original"
+msgstr "Origineel bewerken"
+
+#: src/app/composer.cpp:1084
 #, kde-format
 msgctxt "@info"
 msgid "This message was not sent: %1"
 msgstr "Dit bericht is niet verzonden: %1"
 
-#: src/app/composer.cpp:1145
+#: src/app/composer.cpp:1215
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Send this message"
 msgstr "Dit bericht verzenden"
 
-#: src/app/composer.cpp:1155
+#: src/app/composer.cpp:1225
 #, kde-format
 msgctxt "@action:inmenu %1 a mailbox address"
 msgid "Send As %1"
 msgstr "Verzenden als %1"
 
-#: src/app/composer.cpp:1157
+#: src/app/composer.cpp:1227
 #, kde-format
 msgctxt "@action:inmenu %1 a mailbox address"
 msgid "Send on Behalf of %1"
 msgstr "Verzenden namens %1"
 
-#: src/app/composer.cpp:1171
+#: src/app/composer.cpp:1241
 #, kde-format
 msgctxt "@action:inmenu %1 a mailbox address"
 msgid "Send on Behalf of %1 (not possible: you have Send As)"
 msgstr "Verzenden namens %1 (niet mogelijk: u hebt Verzenden als)"
 
-#: src/app/composer.cpp:1172
+#: src/app/composer.cpp:1242
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
@@ -2194,49 +2226,49 @@ msgstr ""
 "U hebt Verzenden als op dit postvak, dus Exchange verzendt als het postvak "
 "(vastgesteld %1)"
 
-#: src/app/composer.cpp:1175
+#: src/app/composer.cpp:1245
 #, kde-format
 msgctxt "@action:inmenu %1 a mailbox address"
 msgid "Send As %1 (not possible: you only have Send on Behalf)"
 msgstr "Verzenden als %1 (niet mogelijk: u hebt alleen Verzenden namens)"
 
-#: src/app/composer.cpp:1176
+#: src/app/composer.cpp:1246
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "You only have Send on Behalf on this mailbox (learned %1)"
 msgstr "U hebt op dit postvak alleen Verzenden namens (vastgesteld %1)"
 
-#: src/app/composer.cpp:1180
+#: src/app/composer.cpp:1250
 #, kde-format
 msgctxt "@action:inmenu %1 a mailbox address, %2 a date"
 msgid "Send As %1 (refused by Exchange on %2)"
 msgstr "Verzenden als %1 (geweigerd door Exchange op %2)"
 
-#: src/app/composer.cpp:1181
+#: src/app/composer.cpp:1251
 #, kde-format
 msgctxt "@action:inmenu %1 a mailbox address, %2 a date"
 msgid "Send on Behalf of %1 (refused by Exchange on %2)"
 msgstr "Verzenden namens %1 (geweigerd door Exchange op %2)"
 
-#: src/app/composer.cpp:1187
+#: src/app/composer.cpp:1257
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Make This the Default"
 msgstr "Als standaard instellen"
 
-#: src/app/composer.cpp:1195
+#: src/app/composer.cpp:1265
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Forget What Exchange Allowed"
 msgstr "Vergeten wat Exchange toestond"
 
-#: src/app/composer.cpp:1203
+#: src/app/composer.cpp:1273
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Send this message from %1"
 msgstr "Dit bericht verzenden vanaf %1"
 
-#: src/app/composer.cpp:1206
+#: src/app/composer.cpp:1276
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -2249,134 +2281,134 @@ msgstr ""
 "\"Vergeten wat Exchange toestond\" op de pijl naast Verzenden om het opnieuw "
 "te proberen."
 
-#: src/app/composer.cpp:1311 src/app/printing.cpp:75
+#: src/app/composer.cpp:1381 src/app/printing.cpp:75
 #, kde-format
 msgctxt "@item attachment name, size"
 msgid "%1 (%2)"
 msgstr "%1 (%2)"
 
-#: src/app/composer.cpp:1316
+#: src/app/composer.cpp:1386
 #, kde-format
 msgctxt "@item a OneDrive link that failed"
 msgid "no link: %1"
 msgstr "geen koppeling: %1"
 
-#: src/app/composer.cpp:1317
+#: src/app/composer.cpp:1387
 #, kde-format
 msgctxt "@item"
 msgid "uploading to OneDrive..."
 msgstr "wordt naar OneDrive geüpload..."
 
-#: src/app/composer.cpp:1318
+#: src/app/composer.cpp:1388
 #, kde-format
 msgctxt "@item"
 msgid "OneDrive link"
 msgstr "OneDrive-koppeling"
 
-#: src/app/composer.cpp:1320
+#: src/app/composer.cpp:1390
 #, kde-format
 msgctxt "@item attachment name, state"
 msgid "%1 (%2)"
 msgstr "%1 (%2)"
 
-#: src/app/composer.cpp:1336
+#: src/app/composer.cpp:1406
 #, kde-format
 msgctxt "@title:window a message without a subject yet"
 msgid "New Message"
 msgstr "Nieuw bericht"
 
-#: src/app/composer.cpp:1463
+#: src/app/composer.cpp:1533
 #, kde-format
 msgctxt "@title:window"
 msgid "Check Names"
 msgstr "Namen controleren"
 
-#: src/app/composer.cpp:1463
+#: src/app/composer.cpp:1533
 #, kde-format
 msgctxt "@label:listbox"
 msgid "More than one person matches \"%1\":"
 msgstr "Meer dan één persoon past bij \"%1\":"
 
-#: src/app/composer.cpp:1479
+#: src/app/composer.cpp:1549
 #, kde-format
 msgctxt "@info"
 msgid "No one was found for: %1"
 msgstr "Niemand gevonden voor: %1"
 
-#: src/app/composer.cpp:1696
+#: src/app/composer.cpp:1780
 #, kde-format
 msgctxt "@title:window"
 msgid "Check the Recipients"
 msgstr "Controleer de geadresseerden"
 
-#: src/app/composer.cpp:1696
+#: src/app/composer.cpp:1780
 #, kde-format
 msgctxt "@info"
 msgid "These are not mail addresses: %1"
 msgstr "Dit zijn geen e-mailadressen: %1"
 
-#: src/app/composer.cpp:1700
+#: src/app/composer.cpp:1784
 #, kde-format
 msgctxt "@info"
 msgid "Add at least one recipient."
 msgstr "Voeg minstens één geadresseerde toe."
 
-#: src/app/composer.cpp:1700
+#: src/app/composer.cpp:1784
 #, kde-format
 msgctxt "@title:window"
 msgid "No Recipients"
 msgstr "Geen geadresseerden"
 
-#: src/app/composer.cpp:1710
+#: src/app/composer.cpp:1794
 #, kde-format
 msgctxt "@info"
 msgid "The message mentions an attachment, but nothing is attached."
 msgstr "Het bericht noemt een bijlage, maar er is niets bijgevoegd."
 
-#: src/app/composer.cpp:1711
+#: src/app/composer.cpp:1795
 #, kde-format
 msgctxt "@title:window"
 msgid "Forgot an Attachment?"
 msgstr "Bijlage vergeten?"
 
-#: src/app/composer.cpp:1712
+#: src/app/composer.cpp:1796
 #, kde-format
 msgctxt "@action:button"
 msgid "Attach a File..."
 msgstr "Bestand bijvoegen..."
 
-#: src/app/composer.cpp:1713 src/app/composer.cpp:1728
+#: src/app/composer.cpp:1797 src/app/composer.cpp:1812
 #: src/app/composercloud.cpp:256
 #, kde-format
 msgctxt "@action:button"
 msgid "Send Anyway"
 msgstr "Toch verzenden"
 
-#: src/app/composer.cpp:1726
+#: src/app/composer.cpp:1810
 #, kde-format
 msgctxt "@info"
 msgid "This message has no subject. Send it anyway?"
 msgstr "Dit bericht heeft geen onderwerp. Toch verzenden?"
 
-#: src/app/composer.cpp:1727
+#: src/app/composer.cpp:1811
 #, kde-format
 msgctxt "@title:window"
 msgid "No Subject"
 msgstr "Geen onderwerp"
 
-#: src/app/composer.cpp:1765
+#: src/app/composer.cpp:1849
 #, kde-format
 msgctxt "@title:window"
 msgid "Delay Delivery"
 msgstr "Bezorging uitstellen"
 
-#: src/app/composer.cpp:1766
+#: src/app/composer.cpp:1850
 #, kde-format
 msgctxt "@option:check"
 msgid "Do not deliver before:"
 msgstr "Niet bezorgen voor:"
 
-#: src/app/composer.cpp:1773
+#: src/app/composer.cpp:1857
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -2386,50 +2418,50 @@ msgstr ""
 "Microsoft 365 bewaart het bericht en verzendt het dan, ook als deze computer "
 "uit staat."
 
-#: src/app/composer.cpp:1797
+#: src/app/composer.cpp:1881
 #, kde-format
 msgctxt "@action %1 a date and time"
 msgid "Schedule Send (%1)..."
 msgstr "Verzenden plannen (%1)..."
 
-#: src/app/composer.cpp:1799
+#: src/app/composer.cpp:1883
 #, kde-format
 msgctxt "@action"
 msgid "Schedule Send..."
 msgstr "Verzenden plannen..."
 
-#: src/app/composer.cpp:1849
+#: src/app/composer.cpp:1933
 #, kde-format
 msgctxt "@info %1 an address, %2 its automatic reply"
 msgid "<b>%1</b> has automatic replies on: %2"
 msgstr "<b>%1</b> heeft automatische antwoorden aan: %2"
 
-#: src/app/composer.cpp:1852
+#: src/app/composer.cpp:1936
 #, kde-format
 msgctxt "@info %1 an address"
 msgid "The mailbox of <b>%1</b> is full: the message may not be delivered."
 msgstr ""
 "Het postvak van <b>%1</b> is vol: het bericht wordt mogelijk niet bezorgd."
 
-#: src/app/composer.cpp:1855
+#: src/app/composer.cpp:1939
 #, kde-format
 msgctxt "@info %1 an address"
 msgid "<b>%1</b> is outside your organization."
 msgstr "<b>%1</b> valt buiten uw organisatie."
 
-#: src/app/composer.cpp:1858
+#: src/app/composer.cpp:1942
 #, kde-format
 msgctxt "@info %1 an address"
 msgid "<b>%1</b> does not accept mail from you."
 msgstr "<b>%1</b> accepteert geen e-mail van u."
 
-#: src/app/composer.cpp:1861
+#: src/app/composer.cpp:1945
 #, kde-format
 msgctxt "@info %1 an address"
 msgid "<b>%1</b> is moderated: the message waits for approval."
 msgstr "<b>%1</b> wordt gemodereerd: het bericht wacht op goedkeuring."
 
-#: src/app/composer.cpp:1866
+#: src/app/composer.cpp:1950
 #, kde-format
 msgctxt "@info %2 a group, %3 external members"
 msgid "<b>%2</b> has %1 member, %3 outside your organization."
@@ -2437,7 +2469,7 @@ msgid_plural "<b>%2</b> has %1 members, %3 outside your organization."
 msgstr[0] "<b>%2</b> heeft %1 lid, %3 buiten uw organisatie."
 msgstr[1] "<b>%2</b> heeft %1 leden, %3 buiten uw organisatie."
 
-#: src/app/composer.cpp:1868
+#: src/app/composer.cpp:1952
 #, kde-format
 msgctxt "@info %2 a group"
 msgid "<b>%2</b> has %1 member."
@@ -2445,13 +2477,13 @@ msgid_plural "<b>%2</b> has %1 members."
 msgstr[0] "<b>%2</b> heeft %1 lid."
 msgstr[1] "<b>%2</b> heeft %1 leden."
 
-#: src/app/composer.cpp:1881
+#: src/app/composer.cpp:1965
 #, kde-format
 msgctxt "@info %1 a size"
 msgid "The attachments are larger than a recipient accepts (%1)."
 msgstr "De bijlagen zijn groter dan een geadresseerde accepteert (%1)."
 
-#: src/app/composer.cpp:1960 src/app/conditionalformat.cpp:122
+#: src/app/composer.cpp:2044 src/app/conditionalformat.cpp:122
 #: src/app/quicksteps.cpp:290 src/app/rulesdialog.cpp:269
 #: src/app/searchfolderdialog.cpp:108 src/app/signaturedialog.cpp:110
 #: src/app/signaturedialog.cpp:126 src/app/taskswindow.cpp:761
@@ -2461,31 +2493,31 @@ msgctxt "@label:textbox"
 msgid "Name:"
 msgstr "Naam:"
 
-#: src/app/composer.cpp:1960
+#: src/app/composer.cpp:2044
 #, kde-format
 msgctxt "@title:window"
 msgid "Save as Template"
 msgstr "Opslaan als sjabloon"
 
-#: src/app/composer.cpp:1968
+#: src/app/composer.cpp:2052
 #, kde-format
 msgctxt "@info %1 a folder"
 msgid "The template could not be saved in %1."
 msgstr "Het sjabloon kan niet worden opgeslagen in %1."
 
-#: src/app/composer.cpp:1972
+#: src/app/composer.cpp:2056
 #, kde-format
 msgctxt "@info %1 a template's name"
 msgid "Saved as the template \"%1\"."
 msgstr "Opgeslagen als het sjabloon \"%1\"."
 
-#: src/app/composer.cpp:2057
+#: src/app/composer.cpp:2141
 #, kde-format
 msgctxt "@info"
 msgid "Save this message as a draft?"
 msgstr "Dit bericht als concept opslaan?"
 
-#: src/app/composer.cpp:2058
+#: src/app/composer.cpp:2142
 #, kde-format
 msgctxt "@title:window"
 msgid "Close Message"
@@ -2817,7 +2849,7 @@ msgctxt "@item:inmenu name order"
 msgid "Last, First"
 msgstr "Achternaam, Voornaam"
 
-#: src/app/contactswindow.cpp:321 src/app/mainwindow.cpp:1040
+#: src/app/contactswindow.cpp:321 src/app/mainwindow.cpp:1047
 #: src/app/taskswindow.cpp:341
 #, kde-format
 msgctxt "@action"
@@ -2958,19 +2990,19 @@ msgctxt "@info:status"
 msgid "Added %1 to your contacts"
 msgstr "%1 is aan uw contactpersonen toegevoegd"
 
-#: src/app/eventattachments.cpp:48 src/app/readingpane.cpp:132
+#: src/app/eventattachments.cpp:48 src/app/readingpane.cpp:137
 #, kde-format
 msgctxt "@title:window"
 msgid "Save Attachment"
 msgstr "Bijlage opslaan"
 
-#: src/app/eventattachments.cpp:63 src/app/readingpane.cpp:692
+#: src/app/eventattachments.cpp:63 src/app/readingpane.cpp:710
 #, kde-format
 msgctxt "@title:window"
 msgid "Save All Attachments"
 msgstr "Alle bijlagen opslaan"
 
-#: src/app/eventattachments.cpp:176 src/app/readingpane.cpp:713
+#: src/app/eventattachments.cpp:176 src/app/readingpane.cpp:731
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -3266,25 +3298,25 @@ msgctxt "@item:inlistbox"
 msgid "One occurrence of a series"
 msgstr "Eén exemplaar van een reeks"
 
-#: src/app/eventdialog.cpp:612 src/app/readingpane.cpp:392
+#: src/app/eventdialog.cpp:612 src/app/readingpane.cpp:402
 #, kde-format
 msgctxt "@info"
 msgid "You accepted tentatively."
 msgstr "U hebt voorlopig geaccepteerd."
 
-#: src/app/eventdialog.cpp:612 src/app/readingpane.cpp:391
+#: src/app/eventdialog.cpp:612 src/app/readingpane.cpp:401
 #, kde-format
 msgctxt "@info"
 msgid "You accepted."
 msgstr "U hebt geaccepteerd."
 
-#: src/app/eventdialog.cpp:613 src/app/readingpane.cpp:393
+#: src/app/eventdialog.cpp:613 src/app/readingpane.cpp:403
 #, kde-format
 msgctxt "@info"
 msgid "You declined."
 msgstr "U hebt geweigerd."
 
-#: src/app/eventdialog.cpp:614 src/app/readingpane.cpp:394
+#: src/app/eventdialog.cpp:614 src/app/readingpane.cpp:404
 #, kde-format
 msgctxt "@info"
 msgid "Please respond."
@@ -3452,7 +3484,7 @@ msgctxt "@item folder pane"
 msgid "Favorites"
 msgstr "Favorieten"
 
-#: src/app/foldermodel.cpp:227 src/app/mainwindow.cpp:3647
+#: src/app/foldermodel.cpp:227 src/app/mainwindow.cpp:3654
 #, kde-format
 msgctxt "@item folder pane, the Inboxes of every mailbox"
 msgid "All Inboxes"
@@ -4581,47 +4613,56 @@ msgstr ""
 
 #: src/app/main.cpp:321
 #, kde-format
+msgid ""
+"With --compose reply or forward: Edit Original after the original is shown; "
+"counts are logged (tests)"
+msgstr ""
+"Met --compose reply of forward: Origineel bewerken zodra het origineel wordt "
+"getoond; aantallen worden gelogd (tests)"
+
+#: src/app/main.cpp:322
+#, kde-format
 msgid "With --compose: type this into the text and log the links in it (tests)"
 msgstr "Met --compose: typ dit in de tekst en log de koppelingen erin (tests)"
 
-#: src/app/main.cpp:322
+#: src/app/main.cpp:323
 #, kde-format
 msgid "With --compose: a narrow composer window (tests)"
 msgstr "Met --compose: een smal opstelvenster (tests)"
 
-#: src/app/main.cpp:323
+#: src/app/main.cpp:324
 #, kde-format
 msgid "With --compose: run Check Names on the recipients, logged (tests)"
 msgstr ""
 "Met --compose: Namen controleren uitvoeren op de geadresseerden, gelogd "
 "(tests)"
 
-#: src/app/main.cpp:324
+#: src/app/main.cpp:325
 #, kde-format
 msgid "With --compose: From this other address, address|name (tests)"
 msgstr "Met --compose: Van dit andere adres, adres|naam (tests)"
 
-#: src/app/main.cpp:325
+#: src/app/main.cpp:326
 #, kde-format
 msgid "With --compose: the subject (tests)"
 msgstr "Met --compose: het onderwerp (tests)"
 
-#: src/app/main.cpp:326
+#: src/app/main.cpp:327
 #, kde-format
 msgid "With --compose: text to type (tests)"
 msgstr "Met --compose: tekst om te typen (tests)"
 
-#: src/app/main.cpp:327
+#: src/app/main.cpp:328
 #, kde-format
 msgid "With --compose: a file to attach; may be repeated (tests)"
 msgstr "Met --compose: een bestand om bij te voegen; mag vaker (tests)"
 
-#: src/app/main.cpp:328
+#: src/app/main.cpp:329
 #, kde-format
 msgid "With --compose: send it, then quit (tests)"
 msgstr "Met --compose: verzenden en daarna afsluiten (tests)"
 
-#: src/app/main.cpp:329
+#: src/app/main.cpp:330
 #, kde-format
 msgid ""
 "With --compose: press Send as the user does (OneDrive links shared first); "
@@ -4630,7 +4671,7 @@ msgstr ""
 "Met --compose: op Verzenden drukken zoals de gebruiker (OneDrive-koppelingen "
 "eerst gedeeld); alleen met [TEST Graph Mail] in het onderwerp (tests)"
 
-#: src/app/main.cpp:330
+#: src/app/main.cpp:331
 #, kde-format
 msgid ""
 "With --compose: read, delivery, sensitivity=N, defer=ISO time, comma "
@@ -4639,28 +4680,28 @@ msgstr ""
 "Met --compose: read, delivery, sensitivity=N, defer=ISO-tijd, gescheiden "
 "door komma's (tests)"
 
-#: src/app/main.cpp:331
+#: src/app/main.cpp:332
 #, kde-format
 msgid "With --compose: save it as a template with this name (tests)"
 msgstr "Met --compose: als sjabloon met deze naam opslaan (tests)"
 
-#: src/app/main.cpp:332
+#: src/app/main.cpp:333
 #, kde-format
 msgid "With --compose: fill it from the template with this name (tests)"
 msgstr "Met --compose: invullen vanuit het sjabloon met deze naam (tests)"
 
-#: src/app/main.cpp:333
+#: src/app/main.cpp:334
 #, kde-format
 msgid "With --compose-send: press Undo after this many seconds (tests)"
 msgstr ""
 "Met --compose-send: na zoveel seconden op Ongedaan maken drukken (tests)"
 
-#: src/app/main.cpp:334
+#: src/app/main.cpp:335
 #, kde-format
 msgid "With --select: run the Quick Step with this name (tests)"
 msgstr "Met --select: de snelle stap met deze naam uitvoeren (tests)"
 
-#: src/app/main.cpp:335
+#: src/app/main.cpp:336
 #, kde-format
 msgid ""
 "With --select: move the message to Other (other) or Focused (focused), or "
@@ -4669,7 +4710,7 @@ msgstr ""
 "Met --select: het bericht naar Overige (other) of Prioriteit (focused) "
 "verplaatsen, of altijd (always-other, always-focused) (tests)"
 
-#: src/app/main.cpp:336
+#: src/app/main.cpp:337
 #, kde-format
 msgid ""
 "With --select: report the message as junk (junk) or not junk (notjunk) "
@@ -4678,24 +4719,24 @@ msgstr ""
 "Met --select: het bericht als ongewenst (junk) of niet ongewenst (notjunk) "
 "melden (tests)"
 
-#: src/app/main.cpp:337
+#: src/app/main.cpp:338
 #, kde-format
 msgid "With --select: ignore the message's conversation, or stop (off) (tests)"
 msgstr ""
 "Met --select: het gesprek van het bericht negeren, of daarmee stoppen (off) "
 "(tests)"
 
-#: src/app/main.cpp:338
+#: src/app/main.cpp:339
 #, kde-format
 msgid "With --screenshot: right, bottom or off (tests)"
 msgstr "Met --screenshot: right, bottom of off (tests)"
 
-#: src/app/main.cpp:339
+#: src/app/main.cpp:340
 #, kde-format
 msgid "With --folder on an Inbox: show Focused or Other (tests)"
 msgstr "Met --folder op een Postvak IN: Prioriteit of Overige tonen (tests)"
 
-#: src/app/main.cpp:340
+#: src/app/main.cpp:341
 #, kde-format
 msgid ""
 "With --screenshot: save the selected message (--select) or the whole folder "
@@ -4704,12 +4745,12 @@ msgstr ""
 "Met --screenshot: het geselecteerde bericht (--select) of de hele map (--"
 "export-folder) in dit bestand opslaan (tests)"
 
-#: src/app/main.cpp:341
+#: src/app/main.cpp:342
 #, kde-format
 msgid "With --export-file: the folder opened with --folder, as mbox (tests)"
 msgstr "Met --export-file: de met --folder geopende map, als mbox (tests)"
 
-#: src/app/main.cpp:342
+#: src/app/main.cpp:343
 #, kde-format
 msgid ""
 "With --screenshot and --folder: export that folder with its subfolders (or "
@@ -4720,12 +4761,12 @@ msgstr ""
 "pst-mailbox het hele postvak) naar dit Outlook-gegevensbestand exporteren "
 "(tests)"
 
-#: src/app/main.cpp:343
+#: src/app/main.cpp:344
 #, kde-format
 msgid "With --export-pst: the whole mailbox of --folder (tests)"
 msgstr "Met --export-pst: het hele postvak van --folder (tests)"
 
-#: src/app/main.cpp:344
+#: src/app/main.cpp:345
 #, kde-format
 msgid ""
 "With --export-pst: only the contacts, calendars and tasks of the mailbox of "
@@ -4734,7 +4775,7 @@ msgstr ""
 "Met --export-pst: alleen de contactpersonen, agenda's en taken van het "
 "postvak van --folder (tests)"
 
-#: src/app/main.cpp:345
+#: src/app/main.cpp:346
 #, kde-format
 msgid ""
 "With --screenshot and --folder: import this Outlook data file into the "
@@ -4743,12 +4784,12 @@ msgstr ""
 "Met --screenshot en --folder: dit Outlook-gegevensbestand in het postvak van "
 "--folder importeren, in een nieuwe map met de naam van het bestand (tests)"
 
-#: src/app/main.cpp:346
+#: src/app/main.cpp:347
 #, kde-format
 msgid "With --import-pst: into the mailbox's own folders (tests)"
 msgstr "Met --import-pst: in de eigen mappen van het postvak (tests)"
 
-#: src/app/main.cpp:347
+#: src/app/main.cpp:348
 #, kde-format
 msgid ""
 "With --screenshot and --folder: make this folder id the mailbox's archive "
@@ -4757,7 +4798,7 @@ msgstr ""
 "Met --screenshot en --folder: de map met deze id de archiefmap van het "
 "postvak maken (tests)"
 
-#: src/app/main.cpp:348
+#: src/app/main.cpp:349
 #, kde-format
 msgid ""
 "With --screenshot: show this .msg or .eml in the message viewer, or "
@@ -4766,7 +4807,7 @@ msgstr ""
 "Met --screenshot: dit .msg- of .eml-bestand in de berichtweergave tonen, of "
 "dit .pst-bestand in het importvenster, en daarvan de afbeelding maken (tests)"
 
-#: src/app/main.cpp:349
+#: src/app/main.cpp:350
 #, kde-format
 msgid ""
 "With --screenshot and --folder: import these .msg or .eml files (comma "
@@ -4775,7 +4816,7 @@ msgstr ""
 "Met --screenshot en --folder: deze .msg- of .eml-bestanden (gescheiden door "
 "komma's) in die map importeren (tests)"
 
-#: src/app/main.cpp:350
+#: src/app/main.cpp:351
 #, kde-format
 msgid ""
 "With --screenshot: print the message shown, or the calendar, contacts or "
@@ -4784,7 +4825,7 @@ msgstr ""
 "Met --screenshot: het getoonde bericht, of de geopende agenda, "
 "contactpersonen of taken, naar deze pdf afdrukken (tests)"
 
-#: src/app/main.cpp:351
+#: src/app/main.cpp:352
 #, kde-format
 msgid ""
 "With --select: flag the message today, tomorrow, thisweek, nextweek, none, "
@@ -4793,12 +4834,12 @@ msgstr ""
 "Met --select: het bericht markeren voor today, tomorrow, thisweek, nextweek, "
 "none, complete of clear (tests)"
 
-#: src/app/main.cpp:352
+#: src/app/main.cpp:353
 #, kde-format
 msgid "With --compose: save it as a draft, then quit (tests)"
 msgstr "Met --compose: als concept opslaan en daarna afsluiten (tests)"
 
-#: src/app/main.cpp:353
+#: src/app/main.cpp:354
 #, kde-format
 msgid ""
 "With --screenshot: load internet content as if \"Load Images\" was clicked "
@@ -4807,7 +4848,7 @@ msgstr ""
 "Met --screenshot: internetinhoud laden alsof op \"Afbeeldingen laden\" is "
 "geklikt (tests)"
 
-#: src/app/main.cpp:354
+#: src/app/main.cpp:355
 #, kde-format
 msgid ""
 "With --screenshot: click the shown message's first link with this text; "
@@ -4874,172 +4915,172 @@ msgctxt "@action:button"
 msgid "Microsoft 365 Accounts..."
 msgstr "Microsoft 365-accounts..."
 
-#: src/app/mainwindow.cpp:527
+#: src/app/mainwindow.cpp:534
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Check for new mail now"
 msgstr "Nu controleren op nieuwe e-mail"
 
-#: src/app/mainwindow.cpp:536 src/app/mainwindow.cpp:646
-#: src/app/mainwindow.cpp:3985
+#: src/app/mainwindow.cpp:543 src/app/mainwindow.cpp:653
+#: src/app/mainwindow.cpp:3992
 #, kde-format
 msgctxt "@action"
 msgid "Mark as Read"
 msgstr "Markeren als gelezen"
 
-#: src/app/mainwindow.cpp:546 src/app/mainwindow.cpp:3985
+#: src/app/mainwindow.cpp:553 src/app/mainwindow.cpp:3992
 #: src/app/messagewindow.cpp:200
 #, kde-format
 msgctxt "@action"
 msgid "Mark as Unread"
 msgstr "Markeren als ongelezen"
 
-#: src/app/mainwindow.cpp:554 src/app/messagewindow.cpp:208
+#: src/app/mainwindow.cpp:561 src/app/messagewindow.cpp:208
 #, kde-format
 msgctxt "@action follow up on a message"
 msgid "Flag"
 msgstr "Opvolgen"
 
-#: src/app/mainwindow.cpp:559
+#: src/app/mainwindow.cpp:566
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "Today"
 msgstr "Vandaag"
 
-#: src/app/mainwindow.cpp:560
+#: src/app/mainwindow.cpp:567
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "Tomorrow"
 msgstr "Morgen"
 
-#: src/app/mainwindow.cpp:561
+#: src/app/mainwindow.cpp:568
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "This Week"
 msgstr "Deze week"
 
-#: src/app/mainwindow.cpp:562
+#: src/app/mainwindow.cpp:569
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "Next Week"
 msgstr "Volgende week"
 
-#: src/app/mainwindow.cpp:563
+#: src/app/mainwindow.cpp:570
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "No Date"
 msgstr "Geen datum"
 
-#: src/app/mainwindow.cpp:564
+#: src/app/mainwindow.cpp:571
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "Custom..."
 msgstr "Aangepast..."
 
-#: src/app/mainwindow.cpp:572
+#: src/app/mainwindow.cpp:579
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "Mark Complete"
 msgstr "Markeren als voltooid"
 
-#: src/app/mainwindow.cpp:575
+#: src/app/mainwindow.cpp:582
 #, kde-format
 msgctxt "@action:inmenu follow up"
 msgid "Clear Flag"
 msgstr "Markering wissen"
 
-#: src/app/mainwindow.cpp:580
+#: src/app/mainwindow.cpp:587
 #, kde-format
 msgctxt "@action"
 msgid "Categorize"
 msgstr "Categoriseren"
 
-#: src/app/mainwindow.cpp:588
+#: src/app/mainwindow.cpp:595
 #, kde-format
 msgctxt "@action"
 msgid "Quick Steps"
 msgstr "Snelle stappen"
 
-#: src/app/mainwindow.cpp:603
+#: src/app/mainwindow.cpp:610
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Manage Quick Steps..."
 msgstr "Snelle stappen beheren..."
 
-#: src/app/mainwindow.cpp:611 src/app/mainwindow.cpp:3972
+#: src/app/mainwindow.cpp:618 src/app/mainwindow.cpp:3979
 #: src/app/messagewindow.cpp:218
 #, kde-format
 msgctxt "@action"
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: src/app/mainwindow.cpp:618
+#: src/app/mainwindow.cpp:625
 #, kde-format
 msgctxt "@action"
 msgid "Empty Folder"
 msgstr "Map leegmaken"
 
-#: src/app/mainwindow.cpp:627
+#: src/app/mainwindow.cpp:634
 #, kde-format
 msgctxt "@action"
 msgid "New Folder..."
 msgstr "Nieuwe map..."
 
-#: src/app/mainwindow.cpp:638
+#: src/app/mainwindow.cpp:645
 #, kde-format
 msgctxt "@action short toolbar text for Reply with Meeting"
 msgid "Meeting"
 msgstr "Vergadering"
 
-#: src/app/mainwindow.cpp:641
+#: src/app/mainwindow.cpp:648
 #, kde-format
 msgctxt "@action"
 msgid "Report Phishing"
 msgstr "Phishing melden"
 
-#: src/app/mainwindow.cpp:655
+#: src/app/mainwindow.cpp:662
 #, kde-format
 msgctxt "@action"
 msgid "Copy to Folder..."
 msgstr "Naar map kopiëren..."
 
-#: src/app/mainwindow.cpp:659
+#: src/app/mainwindow.cpp:666
 #, kde-format
 msgctxt "@title:window"
 msgid "Copy to Folder"
 msgstr "Naar map kopiëren"
 
-#: src/app/mainwindow.cpp:665
+#: src/app/mainwindow.cpp:672
 #, kde-format
 msgctxt "@action"
 msgid "Create Rule from This Message..."
 msgstr "Regel maken op basis van dit bericht..."
 
-#: src/app/mainwindow.cpp:670 src/app/messagewindow.cpp:230
+#: src/app/mainwindow.cpp:677 src/app/messagewindow.cpp:230
 #, kde-format
 msgctxt "@action"
 msgid "Move to Folder..."
 msgstr "Naar map verplaatsen..."
 
-#: src/app/mainwindow.cpp:671 src/app/messagewindow.cpp:231
+#: src/app/mainwindow.cpp:678 src/app/messagewindow.cpp:231
 #, kde-format
 msgctxt "@action short toolbar text"
 msgid "Move"
 msgstr "Verplaatsen"
 
-#: src/app/mainwindow.cpp:677 src/app/messagewindow.cpp:242
+#: src/app/mainwindow.cpp:684 src/app/messagewindow.cpp:242
 #, kde-format
 msgctxt "@action move to the Archive folder"
 msgid "Archive"
 msgstr "Archiveren"
 
-#: src/app/mainwindow.cpp:682
+#: src/app/mainwindow.cpp:689
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show All Folders"
 msgstr "Alle mappen tonen"
 
-#: src/app/mainwindow.cpp:683
+#: src/app/mainwindow.cpp:690
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
@@ -5049,289 +5090,289 @@ msgstr ""
 "Ook de systeemmappen tonen die Outlook verbergt (Synchronisatieproblemen, "
 "RSS, Working Set, ...)"
 
-#: src/app/mainwindow.cpp:694
+#: src/app/mainwindow.cpp:701
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show as Conversations"
 msgstr "Als gesprekken tonen"
 
-#: src/app/mainwindow.cpp:698
+#: src/app/mainwindow.cpp:705
 #, kde-format
 msgctxt "@action"
 msgid "Reading Pane"
 msgstr "Leesvenster"
 
-#: src/app/mainwindow.cpp:699
+#: src/app/mainwindow.cpp:706
 #, kde-format
 msgctxt "@item reading pane"
 msgid "Bottom"
 msgstr "Onder"
 
-#: src/app/mainwindow.cpp:699
+#: src/app/mainwindow.cpp:706
 #, kde-format
 msgctxt "@item reading pane"
 msgid "Off"
 msgstr "Uit"
 
-#: src/app/mainwindow.cpp:699
+#: src/app/mainwindow.cpp:706
 #, kde-format
 msgctxt "@item reading pane"
 msgid "Right"
 msgstr "Rechts"
 
-#: src/app/mainwindow.cpp:715
+#: src/app/mainwindow.cpp:722
 #, kde-format
 msgctxt "@action"
 msgid "Focused Inbox"
 msgstr "Postvak IN met prioriteit"
 
-#: src/app/mainwindow.cpp:759
+#: src/app/mainwindow.cpp:766
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Search"
 msgstr "Zoeken"
 
-#: src/app/mainwindow.cpp:764
+#: src/app/mainwindow.cpp:771
 #, kde-format
 msgctxt "@action"
 msgid "Search Mail"
 msgstr "E-mail zoeken"
 
-#: src/app/mainwindow.cpp:794
+#: src/app/mainwindow.cpp:801
 #, kde-format
 msgctxt "@item:inlistbox search scope"
 msgid "Current Folder"
 msgstr "Huidige map"
 
-#: src/app/mainwindow.cpp:795
+#: src/app/mainwindow.cpp:802
 #, kde-format
 msgctxt "@item:inlistbox search scope"
 msgid "Current Mailbox"
 msgstr "Huidig postvak"
 
-#: src/app/mainwindow.cpp:796
+#: src/app/mainwindow.cpp:803
 #, kde-format
 msgctxt "@item:inlistbox search scope"
 msgid "All Mailboxes"
 msgstr "Alle postvakken"
 
-#: src/app/mainwindow.cpp:800
+#: src/app/mainwindow.cpp:807
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Where to search"
 msgstr "Waar zoeken"
 
-#: src/app/mainwindow.cpp:814 src/app/mainwindow.cpp:3046
+#: src/app/mainwindow.cpp:821 src/app/mainwindow.cpp:3053
 #, kde-format
 msgctxt "@action:button"
 msgid "Filters"
 msgstr "Filters"
 
-#: src/app/mainwindow.cpp:825
+#: src/app/mainwindow.cpp:832
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Has Attachments"
 msgstr "Met bijlagen"
 
-#: src/app/mainwindow.cpp:826
+#: src/app/mainwindow.cpp:833
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Unread"
 msgstr "Ongelezen"
 
-#: src/app/mainwindow.cpp:827
+#: src/app/mainwindow.cpp:834
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Read"
 msgstr "Gelezen"
 
-#: src/app/mainwindow.cpp:841
+#: src/app/mainwindow.cpp:848
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Flagged"
 msgstr "Gemarkeerd"
 
-#: src/app/mainwindow.cpp:842
+#: src/app/mainwindow.cpp:849
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Important"
 msgstr "Urgent"
 
-#: src/app/mainwindow.cpp:843
+#: src/app/mainwindow.cpp:850
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Sent to Me"
 msgstr "Aan mij verzonden"
 
-#: src/app/mainwindow.cpp:844
+#: src/app/mainwindow.cpp:851
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "CC to Me"
 msgstr "Mij in CC"
 
-#: src/app/mainwindow.cpp:846
+#: src/app/mainwindow.cpp:853
 #, kde-format
 msgctxt "@title:menu search filter"
 msgid "Received"
 msgstr "Ontvangen"
 
-#: src/app/mainwindow.cpp:848
+#: src/app/mainwindow.cpp:855
 #, kde-format
 msgctxt "@option:radio received"
 msgid "Any Time"
 msgstr "Altijd"
 
-#: src/app/mainwindow.cpp:848
+#: src/app/mainwindow.cpp:855
 #, kde-format
 msgctxt "@option:radio received"
 msgid "This Week"
 msgstr "Deze week"
 
-#: src/app/mainwindow.cpp:848
+#: src/app/mainwindow.cpp:855
 #, kde-format
 msgctxt "@option:radio received"
 msgid "Today"
 msgstr "Vandaag"
 
-#: src/app/mainwindow.cpp:849
+#: src/app/mainwindow.cpp:856
 #, kde-format
 msgctxt "@option:radio received"
 msgid "Between..."
 msgstr "Tussen..."
 
-#: src/app/mainwindow.cpp:849
+#: src/app/mainwindow.cpp:856
 #, kde-format
 msgctxt "@option:radio received"
 msgid "Last 30 Days"
 msgstr "Laatste 30 dagen"
 
-#: src/app/mainwindow.cpp:849
+#: src/app/mainwindow.cpp:856
 #, kde-format
 msgctxt "@option:radio received"
 msgid "This Year"
 msgstr "Dit jaar"
 
-#: src/app/mainwindow.cpp:861
+#: src/app/mainwindow.cpp:868
 #, kde-format
 msgctxt "@title:window"
 msgid "Received Between"
 msgstr "Ontvangen tussen"
 
-#: src/app/mainwindow.cpp:869
+#: src/app/mainwindow.cpp:876
 #, kde-format
 msgctxt "@label:chooser"
 msgid "Up to and including:"
 msgstr "Tot en met:"
 
-#: src/app/mainwindow.cpp:883
+#: src/app/mainwindow.cpp:890
 #, kde-format
 msgctxt "@title:menu search filter"
 msgid "Category"
 msgstr "Categorie"
 
-#: src/app/mainwindow.cpp:915
+#: src/app/mainwindow.cpp:922
 #, kde-format
 msgctxt "@label:textbox"
 msgid "From (name or address):"
 msgstr "Van (naam of adres):"
 
-#: src/app/mainwindow.cpp:915
+#: src/app/mainwindow.cpp:922
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "From..."
 msgstr "Van..."
 
-#: src/app/mainwindow.cpp:916
+#: src/app/mainwindow.cpp:923
 #, kde-format
 msgctxt "@label:textbox"
 msgid "To (name or address):"
 msgstr "Aan (naam of adres):"
 
-#: src/app/mainwindow.cpp:916
+#: src/app/mainwindow.cpp:923
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "To..."
 msgstr "Aan..."
 
-#: src/app/mainwindow.cpp:917
+#: src/app/mainwindow.cpp:924
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Cc (name or address):"
 msgstr "CC (naam of adres):"
 
-#: src/app/mainwindow.cpp:917
+#: src/app/mainwindow.cpp:924
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Cc..."
 msgstr "CC..."
 
-#: src/app/mainwindow.cpp:918
+#: src/app/mainwindow.cpp:925
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Subject Contains..."
 msgstr "Onderwerp bevat..."
 
-#: src/app/mainwindow.cpp:918
+#: src/app/mainwindow.cpp:925
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Subject contains:"
 msgstr "Onderwerp bevat:"
 
-#: src/app/mainwindow.cpp:919
+#: src/app/mainwindow.cpp:926
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Message Text Contains..."
 msgstr "Berichttekst bevat..."
 
-#: src/app/mainwindow.cpp:919
+#: src/app/mainwindow.cpp:926
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Message text contains:"
 msgstr "Berichttekst bevat:"
 
-#: src/app/mainwindow.cpp:920
+#: src/app/mainwindow.cpp:927
 #, kde-format
 msgctxt "@option:check search filter"
 msgid "Attachment Name..."
 msgstr "Naam van bijlage..."
 
-#: src/app/mainwindow.cpp:920
+#: src/app/mainwindow.cpp:927
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Attachment name contains:"
 msgstr "Naam van bijlage bevat:"
 
-#: src/app/mainwindow.cpp:931
+#: src/app/mainwindow.cpp:938
 #, kde-format
 msgctxt "@title:window"
 msgid "Filter"
 msgstr "Filter"
 
-#: src/app/mainwindow.cpp:947
+#: src/app/mainwindow.cpp:954
 #, kde-format
 msgctxt "@option:check search results order"
 msgid "Best Match First"
 msgstr "Beste overeenkomst eerst"
 
-#: src/app/mainwindow.cpp:949
+#: src/app/mainwindow.cpp:956
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Off: the newest mail first"
 msgstr "Uit: de nieuwste e-mail eerst"
 
-#: src/app/mainwindow.cpp:958
+#: src/app/mainwindow.cpp:965
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Clear Filters"
 msgstr "Filters wissen"
 
-#: src/app/mainwindow.cpp:968
+#: src/app/mainwindow.cpp:975
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Clear Filters"
 msgstr "Filters wissen"
 
-#: src/app/mainwindow.cpp:977
+#: src/app/mainwindow.cpp:984
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
@@ -5343,79 +5384,79 @@ msgstr ""
 "hasattachments:yes, isread:no, isflagged:yes, importance:high en "
 "received>=2026-11-01, of gebruik Filters."
 
-#: src/app/mainwindow.cpp:981
+#: src/app/mainwindow.cpp:988
 #, kde-format
 msgctxt "@action"
 msgid "Search"
 msgstr "Zoeken"
 
-#: src/app/mainwindow.cpp:992
+#: src/app/mainwindow.cpp:999
 #, kde-format
 msgctxt "@action"
 msgid "New Message"
 msgstr "Nieuw bericht"
 
-#: src/app/mainwindow.cpp:1021 src/app/messagewindow.cpp:275
+#: src/app/mainwindow.cpp:1028 src/app/messagewindow.cpp:275
 #, kde-format
 msgctxt "@action"
 msgid "Reply"
 msgstr "Beantwoorden"
 
-#: src/app/mainwindow.cpp:1022 src/app/messagewindow.cpp:276
+#: src/app/mainwindow.cpp:1029 src/app/messagewindow.cpp:276
 #, kde-format
 msgctxt "@action"
 msgid "Reply All"
 msgstr "Allen beantwoorden"
 
-#: src/app/mainwindow.cpp:1023 src/app/messagewindow.cpp:277
+#: src/app/mainwindow.cpp:1030 src/app/messagewindow.cpp:277
 #, kde-format
 msgctxt "@action"
 msgid "Forward"
 msgstr "Doorsturen"
 
-#: src/app/mainwindow.cpp:1029 src/app/messagewindow.cpp:278
+#: src/app/mainwindow.cpp:1036 src/app/messagewindow.cpp:278
 #, kde-format
 msgctxt "@action"
 msgid "Forward as Attachment"
 msgstr "Doorsturen als bijlage"
 
-#: src/app/mainwindow.cpp:1030 src/app/messagewindow.cpp:279
+#: src/app/mainwindow.cpp:1037 src/app/messagewindow.cpp:279
 #, kde-format
 msgctxt "@action Outlook's Resend"
 msgid "Edit as New Message"
 msgstr "Bewerken als nieuw bericht"
 
-#: src/app/mainwindow.cpp:1032 src/app/messagewindow.cpp:281
+#: src/app/mainwindow.cpp:1039 src/app/messagewindow.cpp:281
 #, kde-format
 msgctxt "@action"
 msgid "Reply with Meeting"
 msgstr "Beantwoorden met vergadering"
 
-#: src/app/mainwindow.cpp:1064 src/app/messagewindow.cpp:136
+#: src/app/mainwindow.cpp:1071 src/app/messagewindow.cpp:136
 #, kde-format
 msgctxt "@action"
 msgid "Dark Background for Messages"
 msgstr "Donkere achtergrond voor berichten"
 
-#: src/app/mainwindow.cpp:1073
+#: src/app/mainwindow.cpp:1080
 #, kde-format
 msgctxt "@action"
 msgid "Preview Office Documents with LibreOffice"
 msgstr "Voorbeeld van Office-documenten met LibreOffice"
 
-#: src/app/mainwindow.cpp:1077
+#: src/app/mainwindow.cpp:1084
 #, kde-format
 msgctxt "@action"
 msgid "Preview Office Documents with LibreOffice (not installed)"
 msgstr "Voorbeeld van Office-documenten met LibreOffice (niet geïnstalleerd)"
 
-#: src/app/mainwindow.cpp:1083
+#: src/app/mainwindow.cpp:1090
 #, kde-format
 msgctxt "@action"
 msgid "Hardware Acceleration for Mail"
 msgstr "Hardwareversnelling voor e-mail"
 
-#: src/app/mainwindow.cpp:1086
+#: src/app/mainwindow.cpp:1093
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
@@ -5427,171 +5468,171 @@ msgstr ""
 "nodig, en sommige grafische stuurprogramma's crashen ermee. Werkt na een "
 "herstart van Graph Mail."
 
-#: src/app/mainwindow.cpp:1091
+#: src/app/mainwindow.cpp:1098
 #, kde-format
 msgctxt "@info:status"
 msgid "Takes effect after a restart of Graph Mail."
 msgstr "Werkt na een herstart van Graph Mail."
 
-#: src/app/mainwindow.cpp:1094
+#: src/app/mainwindow.cpp:1101
 #, kde-format
 msgctxt "@action Outlook's Sweep"
 msgid "Sweep..."
 msgstr "Opruimen..."
 
-#: src/app/mainwindow.cpp:1098
+#: src/app/mainwindow.cpp:1105
 #, kde-format
 msgctxt "@action"
 msgid "Conditional Formatting..."
 msgstr "Voorwaardelijke opmaak..."
 
-#: src/app/mainwindow.cpp:1108
+#: src/app/mainwindow.cpp:1115
 #, kde-format
 msgctxt "@action"
 msgid "Read Receipts"
 msgstr "Leesbevestigingen"
 
-#: src/app/mainwindow.cpp:1110
+#: src/app/mainwindow.cpp:1117
 #, kde-format
 msgctxt "@item:inmenu read receipts"
 msgid "Always Send"
 msgstr "Altijd verzenden"
 
-#: src/app/mainwindow.cpp:1110
+#: src/app/mainwindow.cpp:1117
 #, kde-format
 msgctxt "@item:inmenu read receipts"
 msgid "Ask Each Time"
 msgstr "Elke keer vragen"
 
-#: src/app/mainwindow.cpp:1111
+#: src/app/mainwindow.cpp:1118
 #, kde-format
 msgctxt "@item:inmenu read receipts"
 msgid "Never Send"
 msgstr "Nooit verzenden"
 
-#: src/app/mainwindow.cpp:1118
+#: src/app/mainwindow.cpp:1125
 #, kde-format
 msgctxt "@action"
 msgid "Clean Up Old Mail..."
 msgstr "Oude e-mail opruimen..."
 
-#: src/app/mainwindow.cpp:1133
+#: src/app/mainwindow.cpp:1140
 #, kde-format
 msgctxt "@action"
 msgid "Open Online Archive in Browser"
 msgstr "Onlinearchief openen in browser"
 
-#: src/app/mainwindow.cpp:1140
+#: src/app/mainwindow.cpp:1147
 #, kde-format
 msgctxt "@action"
 msgid "Reply and Forward..."
 msgstr "Beantwoorden en doorsturen..."
 
-#: src/app/mainwindow.cpp:1146
+#: src/app/mainwindow.cpp:1153
 #, kde-format
 msgctxt "@action"
 msgid "Signatures..."
 msgstr "Handtekeningen..."
 
-#: src/app/mainwindow.cpp:1154
+#: src/app/mainwindow.cpp:1161
 #, kde-format
 msgctxt "@action"
 msgid "Waiting to Be Sent..."
 msgstr "Wacht op verzending..."
 
-#: src/app/mainwindow.cpp:1159
+#: src/app/mainwindow.cpp:1166
 #, kde-format
 msgctxt "@action"
 msgid "Offline..."
 msgstr "Offline..."
 
-#: src/app/mainwindow.cpp:1164
+#: src/app/mainwindow.cpp:1171
 #, kde-format
 msgctxt "@action"
 msgid "Microsoft 365 Accounts..."
 msgstr "Microsoft 365-accounts..."
 
-#: src/app/mainwindow.cpp:1171
+#: src/app/mainwindow.cpp:1178
 #, kde-format
 msgctxt "@action"
 msgid "Updates..."
 msgstr "Updates..."
 
-#: src/app/mainwindow.cpp:1178
+#: src/app/mainwindow.cpp:1185
 #, kde-format
 msgctxt "@action"
 msgid "Import Outlook Data File..."
 msgstr "Outlook-gegevensbestand importeren..."
 
-#: src/app/mainwindow.cpp:1184
+#: src/app/mainwindow.cpp:1191
 #, kde-format
 msgctxt "@action"
 msgid "Export to Outlook Data File..."
 msgstr "Exporteren naar Outlook-gegevensbestand..."
 
-#: src/app/mainwindow.cpp:1192 src/app/messagewindow.cpp:175
+#: src/app/mainwindow.cpp:1199 src/app/messagewindow.cpp:175
 #, kde-format
 msgctxt "@action"
 msgid "Save as PDF..."
 msgstr "Opslaan als PDF..."
 
-#: src/app/mainwindow.cpp:1203 src/app/mainwindow.cpp:1615
-#: src/app/mainwindow.cpp:1921 src/app/messagewindow.cpp:168
+#: src/app/mainwindow.cpp:1210 src/app/mainwindow.cpp:1622
+#: src/app/mainwindow.cpp:1928 src/app/messagewindow.cpp:168
 #: src/app/messagewindow.cpp:188
 #, kde-format
 msgctxt "@info:status %1 a file"
 msgid "Could not save %1."
 msgstr "%1 kon niet worden opgeslagen."
 
-#: src/app/mainwindow.cpp:1203
+#: src/app/mainwindow.cpp:1210
 #, kde-format
 msgctxt "@info:status %1 a file"
 msgid "Saved as %1."
 msgstr "Opgeslagen als %1."
 
-#: src/app/mainwindow.cpp:1208 src/app/messagewindow.cpp:193
+#: src/app/mainwindow.cpp:1215 src/app/messagewindow.cpp:193
 #, kde-format
 msgctxt "@action"
 msgid "Message Details..."
 msgstr "Berichtdetails..."
 
-#: src/app/mainwindow.cpp:1213
+#: src/app/mainwindow.cpp:1220
 #, kde-format
 msgctxt "@action"
 msgid "Open Message File..."
 msgstr "Berichtbestand openen..."
 
-#: src/app/mainwindow.cpp:1219
+#: src/app/mainwindow.cpp:1226
 #, kde-format
 msgctxt "@action"
 msgid "Import Message Files..."
 msgstr "Berichtbestanden importeren..."
 
-#: src/app/mainwindow.cpp:1226
+#: src/app/mainwindow.cpp:1233
 #, kde-format
 msgctxt "@action"
 msgid "Automatic Replies..."
 msgstr "Automatische antwoorden..."
 
-#: src/app/mainwindow.cpp:1246
+#: src/app/mainwindow.cpp:1253
 #, kde-format
 msgctxt "@action"
 msgid "New from Template..."
 msgstr "Nieuw vanuit sjabloon..."
 
-#: src/app/mainwindow.cpp:1251
+#: src/app/mainwindow.cpp:1258
 #, kde-format
 msgctxt "@action"
 msgid "Undo Send"
 msgstr "Verzenden ongedaan maken"
 
-#: src/app/mainwindow.cpp:1253
+#: src/app/mainwindow.cpp:1260
 #, kde-format
 msgctxt "@item undo send"
 msgid "Off"
 msgstr "Uit"
 
-#: src/app/mainwindow.cpp:1255
+#: src/app/mainwindow.cpp:1262
 #, kde-format
 msgctxt "@item undo send"
 msgid "%1 second"
@@ -5599,31 +5640,31 @@ msgid_plural "%1 seconds"
 msgstr[0] "%1 seconde"
 msgstr[1] "%1 seconden"
 
-#: src/app/mainwindow.cpp:1269
+#: src/app/mainwindow.cpp:1276
 #, kde-format
 msgctxt "@action"
 msgid "Mailbox Settings..."
 msgstr "Postvakinstellingen..."
 
-#: src/app/mainwindow.cpp:1276
+#: src/app/mainwindow.cpp:1283
 #, kde-format
 msgctxt "@action"
 msgid "Archive Folder..."
 msgstr "Archiefmap..."
 
-#: src/app/mainwindow.cpp:1283
+#: src/app/mainwindow.cpp:1290
 #, kde-format
 msgctxt "@action"
 msgid "Rules..."
 msgstr "Regels..."
 
-#: src/app/mainwindow.cpp:1290
+#: src/app/mainwindow.cpp:1297
 #, kde-format
 msgctxt "@action"
 msgid "Mailboxes..."
 msgstr "Postvakken..."
 
-#: src/app/mainwindow.cpp:1333
+#: src/app/mainwindow.cpp:1340
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -5633,7 +5674,7 @@ msgstr ""
 "Nog geen werkaccount. Voeg er een toe onder Microsoft 365-accounts om je e-"
 "mail, agenda en contactpersonen te zien."
 
-#: src/app/mainwindow.cpp:1336
+#: src/app/mainwindow.cpp:1343
 #, kde-format
 msgctxt "@info %2 accounts"
 msgid "%2 has to sign in again: its mail waits until then."
@@ -5643,31 +5684,31 @@ msgstr[0] "%2 moet zich opnieuw aanmelden: de e-mail wacht tot dan."
 msgstr[1] ""
 "Deze accounts moeten zich opnieuw aanmelden: %2. Hun e-mail wacht tot dan."
 
-#: src/app/mainwindow.cpp:1507
+#: src/app/mainwindow.cpp:1514
 #, kde-format
 msgctxt "@info:status %1 a subject"
 msgid "Task \"%1\" added to Tasks."
 msgstr "Taak \"%1\" toegevoegd aan Taken."
 
-#: src/app/mainwindow.cpp:1604
+#: src/app/mainwindow.cpp:1611
 #, kde-format
 msgctxt "@title:window"
 msgid "Export to Outlook Data File"
 msgstr "Exporteren naar Outlook-gegevensbestand"
 
-#: src/app/mainwindow.cpp:1606
+#: src/app/mainwindow.cpp:1613
 #, kde-format
 msgctxt "@item:inlistbox file type"
 msgid "Outlook data file (*.pst)"
 msgstr "Outlook-gegevensbestand (*.pst)"
 
-#: src/app/mainwindow.cpp:1616
+#: src/app/mainwindow.cpp:1623
 #, kde-format
 msgctxt "@info:status %1 a file, %2 the reason"
 msgid "Could not save %1: %2"
 msgstr "%1 kon niet worden opgeslagen: %2"
 
-#: src/app/mainwindow.cpp:1619 src/app/mainwindow.cpp:1924
+#: src/app/mainwindow.cpp:1626 src/app/mainwindow.cpp:1931
 #, kde-format
 msgctxt "@info:status %2 a file"
 msgid ""
@@ -5683,7 +5724,7 @@ msgstr[1] ""
 "Opgeslagen in %2; %1 berichten zijn opnieuw opgebouwd uit de kopie op deze "
 "computer (Microsoft 365 gaf geen antwoord)."
 
-#: src/app/mainwindow.cpp:1623 src/app/mainwindow.cpp:1929
+#: src/app/mainwindow.cpp:1630 src/app/mainwindow.cpp:1936
 #, kde-format
 msgctxt "@info:status %2 a file"
 msgid "%1 message saved in %2."
@@ -5691,7 +5732,7 @@ msgid_plural "%1 messages saved in %2."
 msgstr[0] "%1 bericht opgeslagen in %2."
 msgstr[1] "%1 berichten opgeslagen in %2."
 
-#: src/app/mainwindow.cpp:1627
+#: src/app/mainwindow.cpp:1634
 #, kde-format
 msgctxt "@info:status"
 msgid ""
@@ -5707,44 +5748,44 @@ msgstr[1] ""
 "Ook %1 contactpersonen, agenda-items en taken (agenda: de afspraken die op "
 "deze computer staan)."
 
-#: src/app/mainwindow.cpp:1654 src/app/mainwindow.cpp:1706
-#: src/app/mainwindow.cpp:1708 src/app/pstimport.cpp:131
+#: src/app/mainwindow.cpp:1661 src/app/mainwindow.cpp:1713
+#: src/app/mainwindow.cpp:1715 src/app/pstimport.cpp:131
 #, kde-format
 msgctxt "@title:window"
 msgid "Import Outlook Data File"
 msgstr "Outlook-gegevensbestand importeren"
 
-#: src/app/mainwindow.cpp:1656
+#: src/app/mainwindow.cpp:1663
 #, kde-format
 msgctxt "@item:inlistbox file type"
 msgid "Outlook data file (*.pst *.ost)"
 msgstr "Outlook-gegevensbestand (*.pst *.ost)"
 
-#: src/app/mainwindow.cpp:1665
+#: src/app/mainwindow.cpp:1672
 #, kde-format
 msgctxt "@info %1 a file, %2 the reason"
 msgid "%1 could not be opened as an Outlook data file: %2"
 msgstr "%1 kon niet worden geopend als Outlook-gegevensbestand: %2"
 
-#: src/app/mainwindow.cpp:1673
+#: src/app/mainwindow.cpp:1680
 #, kde-format
 msgctxt "@title:window"
 msgid "Outlook Data File Password"
 msgstr "Wachtwoord van Outlook-gegevensbestand"
 
-#: src/app/mainwindow.cpp:1674
+#: src/app/mainwindow.cpp:1681
 #, kde-format
 msgctxt "@label:textbox %1 a file"
 msgid "The password of %1:"
 msgstr "Het wachtwoord van %1:"
 
-#: src/app/mainwindow.cpp:1678
+#: src/app/mainwindow.cpp:1685
 #, kde-format
 msgctxt "@info"
 msgid "The password is not correct."
 msgstr "Het wachtwoord is niet juist."
 
-#: src/app/mainwindow.cpp:1701 src/app/mainwindow.cpp:1894
+#: src/app/mainwindow.cpp:1708 src/app/mainwindow.cpp:1901
 #, kde-format
 msgctxt "@info %2 skipped, %3 failed"
 msgid "%1 message imported; %2 left out, %3 failed."
@@ -5752,25 +5793,25 @@ msgid_plural "%1 messages imported; %2 left out, %3 failed."
 msgstr[0] "%1 bericht geïmporteerd; %2 overgeslagen, %3 mislukt."
 msgstr[1] "%1 berichten geïmporteerd; %2 overgeslagen, %3 mislukt."
 
-#: src/app/mainwindow.cpp:1726
+#: src/app/mainwindow.cpp:1733
 #, kde-format
 msgctxt "@title:window"
 msgid "Open Message File"
 msgstr "Berichtbestand openen"
 
-#: src/app/mainwindow.cpp:1728 src/app/mainwindow.cpp:1885
+#: src/app/mainwindow.cpp:1735 src/app/mainwindow.cpp:1892
 #, kde-format
 msgctxt "@item:inlistbox file type"
 msgid "Messages (*.msg *.eml)"
 msgstr "Berichten (*.msg *.eml)"
 
-#: src/app/mainwindow.cpp:1742
+#: src/app/mainwindow.cpp:1749
 #, kde-format
 msgctxt "@info %1 a file, %2 the reason"
 msgid "%1 could not be opened: %2"
 msgstr "%1 kon niet worden geopend: %2"
 
-#: src/app/mainwindow.cpp:1804
+#: src/app/mainwindow.cpp:1811
 #, kde-format
 msgctxt "@info"
 msgid "Another program asks to attach these files to the new message:"
@@ -5778,49 +5819,49 @@ msgstr ""
 "Een ander programma vraagt deze bestanden bij te voegen aan het nieuwe "
 "bericht:"
 
-#: src/app/mainwindow.cpp:1807
+#: src/app/mainwindow.cpp:1814
 #, kde-format
 msgctxt "@action:button"
 msgid "Attach"
 msgstr "Bijvoegen"
 
-#: src/app/mainwindow.cpp:1808
+#: src/app/mainwindow.cpp:1815
 #, kde-format
 msgctxt "@action:button"
 msgid "Leave Out"
 msgstr "Weglaten"
 
-#: src/app/mainwindow.cpp:1883
+#: src/app/mainwindow.cpp:1890
 #, kde-format
 msgctxt "@title:window %1 a folder"
 msgid "Import Message Files into %1"
 msgstr "Berichtbestanden importeren in %1"
 
-#: src/app/mainwindow.cpp:1898
+#: src/app/mainwindow.cpp:1905
 #, kde-format
 msgctxt "@title:window"
 msgid "Import Message Files"
 msgstr "Berichtbestanden importeren"
 
-#: src/app/mainwindow.cpp:2143 src/app/mainwindow.cpp:3601
+#: src/app/mainwindow.cpp:2150 src/app/mainwindow.cpp:3608
 #, kde-format
 msgctxt "@title:window folder - mailbox"
 msgid "%1 - %2"
 msgstr "%1 - %2"
 
-#: src/app/mainwindow.cpp:2153
+#: src/app/mainwindow.cpp:2160
 #, kde-format
 msgctxt "@info:status"
 msgid "Asking Microsoft 365 what %1 holds..."
 msgstr "Microsoft 365 vragen wat %1 bevat..."
 
-#: src/app/mainwindow.cpp:2163
+#: src/app/mainwindow.cpp:2170
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 could not be read from Microsoft 365 (offline?)"
 msgstr "%1 kon niet uit Microsoft 365 worden gelezen (offline?)"
 
-#: src/app/mainwindow.cpp:2193
+#: src/app/mainwindow.cpp:2200
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 message"
@@ -5828,25 +5869,25 @@ msgid_plural "%1 messages"
 msgstr[0] "%1 bericht"
 msgstr[1] "%1 berichten"
 
-#: src/app/mainwindow.cpp:2205 src/app/mainwindow.cpp:2282
+#: src/app/mainwindow.cpp:2212 src/app/mainwindow.cpp:2289
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "New Search Folder..."
 msgstr "Nieuwe zoekmap..."
 
-#: src/app/mainwindow.cpp:2211
+#: src/app/mainwindow.cpp:2218
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Change Search Folder..."
 msgstr "Zoekmap wijzigen..."
 
-#: src/app/mainwindow.cpp:2214
+#: src/app/mainwindow.cpp:2221
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Delete Search Folder"
 msgstr "Zoekmap verwijderen"
 
-#: src/app/mainwindow.cpp:2226
+#: src/app/mainwindow.cpp:2233
 #, kde-format
 msgctxt "@info folder menu, %2 unread"
 msgid "%1 item (%2 unread)"
@@ -5854,68 +5895,68 @@ msgid_plural "%1 items (%2 unread)"
 msgstr[0] "%1 item (%2 ongelezen)"
 msgstr[1] "%1 items (%2 ongelezen)"
 
-#: src/app/mainwindow.cpp:2229 src/app/mainwindow.cpp:2302
-#: src/app/mainwindow.cpp:2306
+#: src/app/mainwindow.cpp:2236 src/app/mainwindow.cpp:2309
+#: src/app/mainwindow.cpp:2313
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "New Folder..."
 msgstr "Nieuwe map..."
 
-#: src/app/mainwindow.cpp:2233
+#: src/app/mainwindow.cpp:2240
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Rename Folder..."
 msgstr "Naam van map wijzigen..."
 
-#: src/app/mainwindow.cpp:2237
+#: src/app/mainwindow.cpp:2244
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Change Folder Count"
 msgstr "Aantal bij map wijzigen"
 
-#: src/app/mainwindow.cpp:2240
+#: src/app/mainwindow.cpp:2247
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show Unread Count"
 msgstr "Aantal ongelezen tonen"
 
-#: src/app/mainwindow.cpp:2244
+#: src/app/mainwindow.cpp:2251
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show Total Count"
 msgstr "Totaal aantal tonen"
 
-#: src/app/mainwindow.cpp:2255
+#: src/app/mainwindow.cpp:2262
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Move Folder..."
 msgstr "Map verplaatsen..."
 
-#: src/app/mainwindow.cpp:2258
+#: src/app/mainwindow.cpp:2265
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Delete Folder"
 msgstr "Map verwijderen"
 
-#: src/app/mainwindow.cpp:2262
+#: src/app/mainwindow.cpp:2269
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Empty Folder"
 msgstr "Map leegmaken"
 
-#: src/app/mainwindow.cpp:2267
+#: src/app/mainwindow.cpp:2274
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Mark All as Read"
 msgstr "Alles als gelezen markeren"
 
-#: src/app/mainwindow.cpp:2277
+#: src/app/mainwindow.cpp:2284
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Sharing and Permissions (Outlook on the web)..."
 msgstr "Delen en machtigingen (Outlook op het web)..."
 
-#: src/app/mainwindow.cpp:2279
+#: src/app/mainwindow.cpp:2286
 #, kde-format
 msgctxt "@info:status"
 msgid "In Outlook on the web: right-click the folder, Sharing and permissions"
@@ -5923,61 +5964,61 @@ msgstr ""
 "In Outlook op het web: klik met de rechtermuisknop op de map, Delen en "
 "machtigingen"
 
-#: src/app/mainwindow.cpp:2285
+#: src/app/mainwindow.cpp:2292
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Export to mbox..."
 msgstr "Exporteren naar mbox..."
 
-#: src/app/mainwindow.cpp:2290 src/app/mainwindow.cpp:2313
+#: src/app/mainwindow.cpp:2297 src/app/mainwindow.cpp:2320
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Export to Outlook Data File..."
 msgstr "Exporteren naar Outlook-gegevensbestand..."
 
-#: src/app/mainwindow.cpp:2295
+#: src/app/mainwindow.cpp:2302
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Clean Up Settings..."
 msgstr "Opruiminstellingen..."
 
-#: src/app/mainwindow.cpp:2310
+#: src/app/mainwindow.cpp:2317
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Import Outlook Data File..."
 msgstr "Outlook-gegevensbestand importeren..."
 
-#: src/app/mainwindow.cpp:2318 src/app/shell.cpp:220
+#: src/app/mainwindow.cpp:2325 src/app/shell.cpp:220
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Change Photo..."
 msgstr "Foto wijzigen..."
 
-#: src/app/mainwindow.cpp:2322 src/app/shell.cpp:224
+#: src/app/mainwindow.cpp:2329 src/app/shell.cpp:224
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Remove Photo"
 msgstr "Foto verwijderen"
 
-#: src/app/mainwindow.cpp:2337
+#: src/app/mainwindow.cpp:2344
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Add to Favorites"
 msgstr "Toevoegen aan Favorieten"
 
-#: src/app/mainwindow.cpp:2337
+#: src/app/mainwindow.cpp:2344
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Remove from Favorites"
 msgstr "Verwijderen uit Favorieten"
 
-#: src/app/mainwindow.cpp:2349
+#: src/app/mainwindow.cpp:2356
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Open Online Archive in Browser"
 msgstr "Onlinearchief openen in browser"
 
-#: src/app/mainwindow.cpp:2368
+#: src/app/mainwindow.cpp:2375
 #, kde-format
 msgctxt "@info:status"
 msgid ""
@@ -5987,31 +6028,31 @@ msgstr ""
 "Outlook op het web toont het onlinearchief als \"In-Place Archive\" in de "
 "mappenlijst"
 
-#: src/app/mainwindow.cpp:2392
+#: src/app/mainwindow.cpp:2399
 #, kde-format
 msgctxt "@info:status"
 msgid "Search folder saved; Exchange fills it in a few seconds"
 msgstr "Zoekmap opgeslagen; Exchange vult hem binnen enkele seconden"
 
-#: src/app/mainwindow.cpp:2393
+#: src/app/mainwindow.cpp:2400
 #, kde-format
 msgctxt "@info:status"
 msgid "Exchange did not accept the search folder: %1"
 msgstr "Exchange heeft de zoekmap niet geaccepteerd: %1"
 
-#: src/app/mainwindow.cpp:2403
+#: src/app/mainwindow.cpp:2410
 #, kde-format
 msgctxt "@info %1 a search folder"
 msgid "Delete the search folder %1? The messages in it stay where they are."
 msgstr "De zoekmap %1 verwijderen? De berichten erin blijven waar ze zijn."
 
-#: src/app/mainwindow.cpp:2404
+#: src/app/mainwindow.cpp:2411
 #, kde-format
 msgctxt "@title:window"
 msgid "Delete Search Folder"
 msgstr "Zoekmap verwijderen"
 
-#: src/app/mainwindow.cpp:2513
+#: src/app/mainwindow.cpp:2520
 #, kde-format
 msgctxt "@info %2 one or more mailboxes"
 msgid "Automatic replies are being sent for %2."
@@ -6019,133 +6060,133 @@ msgid_plural "Automatic replies are being sent for %2."
 msgstr[0] "Er worden automatische antwoorden verzonden voor %2."
 msgstr[1] "Er worden automatische antwoorden verzonden voor %2."
 
-#: src/app/mainwindow.cpp:2581
+#: src/app/mainwindow.cpp:2588
 #, kde-format
 msgctxt "@info %1 a subject"
 msgid "Sending \"%1\"..."
 msgstr "\"%1\" wordt verzonden..."
 
-#: src/app/mainwindow.cpp:2581
+#: src/app/mainwindow.cpp:2588
 #, kde-format
 msgctxt "@info"
 msgid "Sending the message..."
 msgstr "Het bericht wordt verzonden..."
 
-#: src/app/mainwindow.cpp:2627
+#: src/app/mainwindow.cpp:2634
 #, kde-format
 msgctxt "@title:window"
 msgid "Custom Follow-Up"
 msgstr "Aangepaste opvolging"
 
-#: src/app/mainwindow.cpp:2634
+#: src/app/mainwindow.cpp:2641
 #, kde-format
 msgctxt "@label"
 msgid "Start date:"
 msgstr "Begindatum:"
 
-#: src/app/mainwindow.cpp:2635
+#: src/app/mainwindow.cpp:2642
 #, kde-format
 msgctxt "@label"
 msgid "Due date:"
 msgstr "Vervaldatum:"
 
-#: src/app/mainwindow.cpp:2654
+#: src/app/mainwindow.cpp:2661
 #, kde-format
 msgctxt "@title:window"
 msgid "New from Template"
 msgstr "Nieuw vanuit sjabloon"
 
-#: src/app/mainwindow.cpp:2672
+#: src/app/mainwindow.cpp:2679
 #, kde-format
 msgctxt "@info %1 a template"
 msgid "Delete the template %1?"
 msgstr "Het sjabloon %1 verwijderen?"
 
-#: src/app/mainwindow.cpp:2673
+#: src/app/mainwindow.cpp:2680
 #, kde-format
 msgctxt "@title:window"
 msgid "Delete Template"
 msgstr "Sjabloon verwijderen"
 
-#: src/app/mainwindow.cpp:2683
+#: src/app/mainwindow.cpp:2690
 #, kde-format
 msgctxt "@info"
 msgid "Save a message as a template from its Message menu."
 msgstr "Sla een bericht als sjabloon op via het menu Bericht."
 
-#: src/app/mainwindow.cpp:2747
+#: src/app/mainwindow.cpp:2754
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Clear All Categories"
 msgstr "Alle categorieën wissen"
 
-#: src/app/mainwindow.cpp:2749
+#: src/app/mainwindow.cpp:2756
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "All Categories..."
 msgstr "Alle categorieën..."
 
-#: src/app/mainwindow.cpp:2826
+#: src/app/mainwindow.cpp:2833
 #, kde-format
 msgctxt "@title:menu"
 msgid "Move"
 msgstr "Verplaatsen"
 
-#: src/app/mainwindow.cpp:2828
+#: src/app/mainwindow.cpp:2835
 #, kde-format
 msgctxt "@title:menu"
 msgid "Copy"
 msgstr "Kopiëren"
 
-#: src/app/mainwindow.cpp:2835
+#: src/app/mainwindow.cpp:2842
 #, kde-format
 msgctxt "@title:menu"
 msgid "Rules"
 msgstr "Regels"
 
-#: src/app/mainwindow.cpp:2844
+#: src/app/mainwindow.cpp:2851
 #, kde-format
 msgctxt "@title:menu"
 msgid "Find Related"
 msgstr "Gerelateerde zoeken"
 
-#: src/app/mainwindow.cpp:2845
+#: src/app/mainwindow.cpp:2852
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Messages from This Sender"
 msgstr "Berichten van deze afzender"
 
-#: src/app/mainwindow.cpp:2848
+#: src/app/mainwindow.cpp:2855
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Messages in This Conversation"
 msgstr "Berichten in dit gesprek"
 
-#: src/app/mainwindow.cpp:2851
+#: src/app/mainwindow.cpp:2858
 #, kde-format
 msgctxt "@title:menu"
 msgid "View"
 msgstr "Weergave"
 
-#: src/app/mainwindow.cpp:2852
+#: src/app/mainwindow.cpp:2859
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Open in a New Window"
 msgstr "In een nieuw venster openen"
 
-#: src/app/mainwindow.cpp:2856
+#: src/app/mainwindow.cpp:2863
 #, kde-format
 msgctxt "@title:menu"
 msgid "More Actions"
 msgstr "Meer acties"
 
-#: src/app/mainwindow.cpp:2879
+#: src/app/mainwindow.cpp:2886
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Other Folder..."
 msgstr "Andere map..."
 
-#: src/app/mainwindow.cpp:2914
+#: src/app/mainwindow.cpp:2921
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 message copied."
@@ -6153,7 +6194,7 @@ msgid_plural "%1 messages copied."
 msgstr[0] "%1 bericht gekopieerd."
 msgstr[1] "%1 berichten gekopieerd."
 
-#: src/app/mainwindow.cpp:2915
+#: src/app/mainwindow.cpp:2922
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 message could not be copied."
@@ -6161,7 +6202,7 @@ msgid_plural "%1 messages could not be copied."
 msgstr[0] "%1 bericht kon niet worden gekopieerd."
 msgstr[1] "%1 berichten konden niet worden gekopieerd."
 
-#: src/app/mainwindow.cpp:2927
+#: src/app/mainwindow.cpp:2934
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -6176,50 +6217,50 @@ msgstr[1] ""
 "Deze %1 berichten als phishing aan Microsoft melden? Ze gaan naar "
 "Verwijderde items."
 
-#: src/app/mainwindow.cpp:2930
+#: src/app/mainwindow.cpp:2937
 #, kde-format
 msgctxt "@title:window"
 msgid "Report Phishing"
 msgstr "Phishing melden"
 
-#: src/app/mainwindow.cpp:2931
+#: src/app/mainwindow.cpp:2938
 #, kde-format
 msgctxt "@action:button"
 msgid "Report"
 msgstr "Melden"
 
-#: src/app/mainwindow.cpp:2942
+#: src/app/mainwindow.cpp:2949
 #, kde-format
 msgctxt "@info:status"
 msgid "Reported as phishing to Microsoft; the message moved to Deleted Items."
 msgstr ""
 "Als phishing aan Microsoft gemeld; het bericht staat nu in Verwijderde items."
 
-#: src/app/mainwindow.cpp:2984
+#: src/app/mainwindow.cpp:2991
 #, kde-format
 msgctxt "@info"
 msgid "the conversation, in every folder"
 msgstr "het gesprek, in alle mappen"
 
-#: src/app/mainwindow.cpp:3046
+#: src/app/mainwindow.cpp:3053
 #, kde-format
 msgctxt "@action:button %1 filters on"
 msgid "Filters (%1)"
 msgstr "Filters (%1)"
 
-#: src/app/mainwindow.cpp:3059
+#: src/app/mainwindow.cpp:3066
 #, kde-format
 msgctxt "@info %1 the words, %2 the filters"
 msgid "%1 with %2"
 msgstr "%1 met %2"
 
-#: src/app/mainwindow.cpp:3061
+#: src/app/mainwindow.cpp:3068
 #, kde-format
 msgctxt "@info %1 the search, %2 the scope"
 msgid "No results for %1 in %2."
 msgstr "Geen resultaten voor %1 in %2."
 
-#: src/app/mainwindow.cpp:3062
+#: src/app/mainwindow.cpp:3069
 #, kde-format
 msgctxt "@info %2 the search, %3 the scope"
 msgid "%1 result for %2 in %3"
@@ -6227,86 +6268,86 @@ msgid_plural "%1 results for %2 in %3"
 msgstr[0] "%1 resultaat voor %2 in %3"
 msgstr[1] "%1 resultaten voor %2 in %3"
 
-#: src/app/mainwindow.cpp:3064
+#: src/app/mainwindow.cpp:3071
 #, kde-format
 msgctxt "@info"
 msgid "(searching Microsoft 365 too...)"
 msgstr "(ook bezig met zoeken in Microsoft 365...)"
 
-#: src/app/mainwindow.cpp:3225
+#: src/app/mainwindow.cpp:3232
 #, kde-format
 msgctxt "@item search filter, %1 and %2 dates"
 msgid "Received: %1 to %2"
 msgstr "Ontvangen: %1 tot en met %2"
 
-#: src/app/mainwindow.cpp:3227
+#: src/app/mainwindow.cpp:3234
 #, kde-format
 msgctxt "@item search filter, %1 a period"
 msgid "Received: %1"
 msgstr "Ontvangen: %1"
 
-#: src/app/mainwindow.cpp:3230
+#: src/app/mainwindow.cpp:3237
 #, kde-format
 msgctxt "@item search filter"
 msgid "From: %1"
 msgstr "Van: %1"
 
-#: src/app/mainwindow.cpp:3231
+#: src/app/mainwindow.cpp:3238
 #, kde-format
 msgctxt "@item search filter"
 msgid "To: %1"
 msgstr "Aan: %1"
 
-#: src/app/mainwindow.cpp:3232
+#: src/app/mainwindow.cpp:3239
 #, kde-format
 msgctxt "@item search filter"
 msgid "Cc: %1"
 msgstr "CC: %1"
 
-#: src/app/mainwindow.cpp:3233
+#: src/app/mainwindow.cpp:3240
 #, kde-format
 msgctxt "@item search filter"
 msgid "Subject: %1"
 msgstr "Onderwerp: %1"
 
-#: src/app/mainwindow.cpp:3234
+#: src/app/mainwindow.cpp:3241
 #, kde-format
 msgctxt "@item search filter"
 msgid "Text: %1"
 msgstr "Tekst: %1"
 
-#: src/app/mainwindow.cpp:3235
+#: src/app/mainwindow.cpp:3242
 #, kde-format
 msgctxt "@item search filter"
 msgid "Attachment: %1"
 msgstr "Bijlage: %1"
 
-#: src/app/mainwindow.cpp:3242
+#: src/app/mainwindow.cpp:3249
 #, kde-format
 msgctxt "@item search filter"
 msgid "Category: %1"
 msgstr "Categorie: %1"
 
-#: src/app/mainwindow.cpp:3340
+#: src/app/mainwindow.cpp:3347
 #, kde-format
 msgctxt "@info"
 msgid "(only this computer's copy: Microsoft 365 could not be searched)"
 msgstr ""
 "(alleen de kopie op deze computer: in Microsoft 365 kon niet worden gezocht)"
 
-#: src/app/mainwindow.cpp:3382
+#: src/app/mainwindow.cpp:3389
 #, kde-format
 msgctxt "@title:window"
 msgid "Archive Folder"
 msgstr "Archiefmap"
 
-#: src/app/mainwindow.cpp:3406
+#: src/app/mainwindow.cpp:3413
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Archive moves messages to %1."
 msgstr "Archiveren verplaatst berichten naar %1."
 
-#: src/app/mainwindow.cpp:3409
+#: src/app/mainwindow.cpp:3416
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid ""
@@ -6316,7 +6357,7 @@ msgstr ""
 "Archiveren verplaatst berichten naar %1 (op deze computer: Microsoft 365 nam "
 "de instelling niet over)."
 
-#: src/app/mainwindow.cpp:3424
+#: src/app/mainwindow.cpp:3431
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -6325,31 +6366,31 @@ msgstr ""
 "Dit postvak heeft nog geen archiefmap. Een map met de naam Archief ervoor "
 "maken?"
 
-#: src/app/mainwindow.cpp:3425
+#: src/app/mainwindow.cpp:3432
 #, kde-format
 msgctxt "@title:window"
 msgid "Archive"
 msgstr "Archiveren"
 
-#: src/app/mainwindow.cpp:3426
+#: src/app/mainwindow.cpp:3433
 #, kde-format
 msgctxt "@action:button"
 msgid "Create Archive Folder"
 msgstr "Archiefmap maken"
 
-#: src/app/mainwindow.cpp:3432
+#: src/app/mainwindow.cpp:3439
 #, kde-format
 msgctxt "@item folder name"
 msgid "Archive"
 msgstr "Archief"
 
-#: src/app/mainwindow.cpp:3437
+#: src/app/mainwindow.cpp:3444
 #, kde-format
 msgctxt "@info:status %1 the reason"
 msgid "The Archive folder could not be made: %1"
 msgstr "De map Archief kon niet worden gemaakt: %1"
 
-#: src/app/mainwindow.cpp:3447
+#: src/app/mainwindow.cpp:3454
 #, kde-format
 msgctxt "@info:status"
 msgid ""
@@ -6359,7 +6400,7 @@ msgstr ""
 "De map Archief is gemaakt; Archiveren werkt zodra de map in de mappenlijst "
 "staat."
 
-#: src/app/mainwindow.cpp:3755
+#: src/app/mainwindow.cpp:3762
 #, kde-format
 msgctxt "@info:status"
 msgid "The sync service is not running: showing the mail downloaded so far"
@@ -6367,43 +6408,43 @@ msgstr ""
 "De synchronisatieservice draait niet: de tot nu toe gedownloade e-mail wordt "
 "getoond"
 
-#: src/app/mainwindow.cpp:3785
+#: src/app/mainwindow.cpp:3792
 #, kde-format
 msgctxt "@info:status"
 msgid "Offline: changes are sent when the connection is back"
 msgstr "Offline: wijzigingen worden verzonden zodra de verbinding terug is"
 
-#: src/app/mainwindow.cpp:3787
+#: src/app/mainwindow.cpp:3794
 #, kde-format
 msgctxt "@info:status"
 msgid "Downloading mail..."
 msgstr "E-mail downloaden..."
 
-#: src/app/mainwindow.cpp:3789
+#: src/app/mainwindow.cpp:3796
 #, kde-format
 msgctxt "@info:status"
 msgid "Checking for new mail..."
 msgstr "Controleren op nieuwe e-mail..."
 
-#: src/app/mainwindow.cpp:3791
+#: src/app/mainwindow.cpp:3798
 #, kde-format
 msgctxt "@info:status time of the last sync"
 msgid "Up to date (%1)"
 msgstr "Bijgewerkt (%1)"
 
-#: src/app/mainwindow.cpp:3793
+#: src/app/mainwindow.cpp:3800
 #, kde-format
 msgctxt "@info:status"
 msgid "Connected"
 msgstr "Verbonden"
 
-#: src/app/mainwindow.cpp:3800
+#: src/app/mainwindow.cpp:3807
 #, kde-format
 msgctxt "@info:progress %1 sent, %2 in all"
 msgid "Sending changes: %1 of %2"
 msgstr "Wijzigingen verzenden: %1 van %2"
 
-#: src/app/mainwindow.cpp:3801
+#: src/app/mainwindow.cpp:3808
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "%1 change is waiting to be sent to Microsoft 365"
@@ -6411,7 +6452,7 @@ msgid_plural "%1 changes are waiting to be sent to Microsoft 365"
 msgstr[0] "%1 wijziging wacht om naar Microsoft 365 te worden verzonden"
 msgstr[1] "%1 wijzigingen wachten om naar Microsoft 365 te worden verzonden"
 
-#: src/app/mainwindow.cpp:3808
+#: src/app/mainwindow.cpp:3815
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 message being sent"
@@ -6419,7 +6460,7 @@ msgid_plural "%1 messages being sent"
 msgstr[0] "%1 bericht wordt verzonden"
 msgstr[1] "%1 berichten worden verzonden"
 
-#: src/app/mainwindow.cpp:3811
+#: src/app/mainwindow.cpp:3818
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 message not sent (in Drafts)"
@@ -6427,7 +6468,7 @@ msgid_plural "%1 messages not sent (in Drafts)"
 msgstr[0] "%1 bericht niet verzonden (in Concepten)"
 msgstr[1] "%1 berichten niet verzonden (in Concepten)"
 
-#: src/app/mainwindow.cpp:3815
+#: src/app/mainwindow.cpp:3822
 #, kde-format
 msgctxt "@info:status"
 msgid "No access to %1 mailbox"
@@ -6435,31 +6476,31 @@ msgid_plural "No access to %1 mailboxes"
 msgstr[0] "Geen toegang tot %1 postvak"
 msgstr[1] "Geen toegang tot %1 postvakken"
 
-#: src/app/mainwindow.cpp:3822
+#: src/app/mainwindow.cpp:3829
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Connected to Microsoft 365"
 msgstr "Verbonden met Microsoft 365"
 
-#: src/app/mainwindow.cpp:3825
+#: src/app/mainwindow.cpp:3832
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Offline: working with the copy on this computer"
 msgstr "Offline: er wordt gewerkt met de kopie op deze computer"
 
-#: src/app/mainwindow.cpp:3828
+#: src/app/mainwindow.cpp:3835
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Some messages were not sent"
 msgstr "Sommige berichten zijn niet verzonden"
 
-#: src/app/mainwindow.cpp:3831
+#: src/app/mainwindow.cpp:3838
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Synchronising with Microsoft 365"
 msgstr "Bezig met synchroniseren met Microsoft 365"
 
-#: src/app/mainwindow.cpp:3834
+#: src/app/mainwindow.cpp:3841
 #, kde-format
 msgctxt "@action:button"
 msgid "%1 waiting"
@@ -6467,85 +6508,85 @@ msgid_plural "%1 waiting"
 msgstr[0] "%1 wachtend"
 msgstr[1] "%1 wachtend"
 
-#: src/app/mainwindow.cpp:3835
+#: src/app/mainwindow.cpp:3842
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Click for what is waiting to be sent"
 msgstr "Klik voor wat op verzending wacht"
 
-#: src/app/mainwindow.cpp:3972
+#: src/app/mainwindow.cpp:3979
 #, kde-format
 msgctxt "@action"
 msgid "Discard Draft"
 msgstr "Concept verwijderen"
 
-#: src/app/mainwindow.cpp:4020
+#: src/app/mainwindow.cpp:4027
 #, kde-format
 msgctxt "@action"
 msgid "Move to Focused"
 msgstr "Verplaatsen naar Prioriteit"
 
-#: src/app/mainwindow.cpp:4020
+#: src/app/mainwindow.cpp:4027
 #, kde-format
 msgctxt "@action"
 msgid "Move to Other"
 msgstr "Verplaatsen naar Overige"
 
-#: src/app/mainwindow.cpp:4025
+#: src/app/mainwindow.cpp:4032
 #, kde-format
 msgctxt "@action"
 msgid "Always Move to Focused"
 msgstr "Altijd verplaatsen naar Prioriteit"
 
-#: src/app/mainwindow.cpp:4025
+#: src/app/mainwindow.cpp:4032
 #, kde-format
 msgctxt "@action"
 msgid "Always Move to Other"
 msgstr "Altijd verplaatsen naar Overige"
 
-#: src/app/mainwindow.cpp:4030
+#: src/app/mainwindow.cpp:4037
 #, kde-format
 msgctxt "@action"
 msgid "Not Junk"
 msgstr "Geen ongewenste e-mail"
 
-#: src/app/mainwindow.cpp:4030
+#: src/app/mainwindow.cpp:4037
 #, kde-format
 msgctxt "@action"
 msgid "Report Junk"
 msgstr "Melden als ongewenst"
 
-#: src/app/mainwindow.cpp:4038
+#: src/app/mainwindow.cpp:4045
 #, kde-format
 msgctxt "@action"
 msgid "Ignore Conversation"
 msgstr "Gesprek negeren"
 
-#: src/app/mainwindow.cpp:4038
+#: src/app/mainwindow.cpp:4045
 #, kde-format
 msgctxt "@action"
 msgid "Stop Ignoring Conversation"
 msgstr "Gesprek niet meer negeren"
 
-#: src/app/mainwindow.cpp:4127
+#: src/app/mainwindow.cpp:4134
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "This Quick Step moves to %1, a folder of another mailbox."
 msgstr "Deze snelle stap verplaatst naar %1, een map van een ander postvak."
 
-#: src/app/mainwindow.cpp:4207
+#: src/app/mainwindow.cpp:4214
 #, kde-format
 msgctxt "@info:status %1 an address"
 msgid "Mail from %1 now always goes to Focused."
 msgstr "E-mail van %1 gaat nu altijd naar Prioriteit."
 
-#: src/app/mainwindow.cpp:4208
+#: src/app/mainwindow.cpp:4215
 #, kde-format
 msgctxt "@info:status %1 an address"
 msgid "Mail from %1 now always goes to Other."
 msgstr "E-mail van %1 gaat nu altijd naar Overige."
 
-#: src/app/mainwindow.cpp:4225
+#: src/app/mainwindow.cpp:4232
 #, kde-format
 msgctxt "@info:status"
 msgid "Reported as junk: moved to Junk Email, the sender is blocked."
@@ -6553,7 +6594,7 @@ msgstr ""
 "Gemeld als ongewenst: verplaatst naar Ongewenste e-mail, de afzender is "
 "geblokkeerd."
 
-#: src/app/mainwindow.cpp:4226
+#: src/app/mainwindow.cpp:4233
 #, kde-format
 msgctxt "@info:status"
 msgid "Not junk: moved to the Inbox, the sender is trusted."
@@ -6561,7 +6602,7 @@ msgstr ""
 "Geen ongewenste e-mail: verplaatst naar het Postvak IN, de afzender wordt "
 "vertrouwd."
 
-#: src/app/mainwindow.cpp:4261
+#: src/app/mainwindow.cpp:4268
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -6573,19 +6614,19 @@ msgstr ""
 "verplaatst naar Verwijderde items. Graph Mail doet dit zolang het draait: "
 "Microsoft 365 biedt dit niet aan andere apps."
 
-#: src/app/mainwindow.cpp:4263
+#: src/app/mainwindow.cpp:4270
 #, kde-format
 msgctxt "@title:window"
 msgid "Ignore Conversation"
 msgstr "Gesprek negeren"
 
-#: src/app/mainwindow.cpp:4264
+#: src/app/mainwindow.cpp:4271
 #, kde-format
 msgctxt "@action:button"
 msgid "Ignore Conversation"
 msgstr "Gesprek negeren"
 
-#: src/app/mainwindow.cpp:4274
+#: src/app/mainwindow.cpp:4281
 #, kde-format
 msgctxt "@info:status"
 msgid "Conversation ignored: %1 message moved to Deleted Items."
@@ -6593,13 +6634,13 @@ msgid_plural "Conversation ignored: %1 messages moved to Deleted Items."
 msgstr[0] "Gesprek genegeerd: %1 bericht verplaatst naar Verwijderde items."
 msgstr[1] "Gesprek genegeerd: %1 berichten verplaatst naar Verwijderde items."
 
-#: src/app/mainwindow.cpp:4276
+#: src/app/mainwindow.cpp:4283
 #, kde-format
 msgctxt "@info:status"
 msgid "The conversation is no longer ignored."
 msgstr "Het gesprek wordt niet meer genegeerd."
 
-#: src/app/mainwindow.cpp:4326
+#: src/app/mainwindow.cpp:4333
 #, kde-format
 msgctxt "@info"
 msgid "Permanently delete this message?"
@@ -6607,13 +6648,13 @@ msgid_plural "Permanently delete these %1 messages?"
 msgstr[0] "Dit bericht definitief verwijderen?"
 msgstr[1] "Deze %1 berichten definitief verwijderen?"
 
-#: src/app/mainwindow.cpp:4327
+#: src/app/mainwindow.cpp:4334
 #, kde-format
 msgctxt "@title:window"
 msgid "Delete Permanently"
 msgstr "Definitief verwijderen"
 
-#: src/app/mainwindow.cpp:4376
+#: src/app/mainwindow.cpp:4383
 #, kde-format
 msgctxt "@info:status"
 msgid "Swept %1 message."
@@ -6621,26 +6662,26 @@ msgid_plural "Swept %1 messages."
 msgstr[0] "%1 bericht opgeruimd."
 msgstr[1] "%1 berichten opgeruimd."
 
-#: src/app/mainwindow.cpp:4393
+#: src/app/mainwindow.cpp:4400
 #, kde-format
 msgctxt "@info:status"
 msgid "Future messages from %1 will be swept too (a rule in Rules)."
 msgstr ""
 "Toekomstige berichten van %1 worden ook opgeruimd (een regel in Regels)."
 
-#: src/app/mainwindow.cpp:4394
+#: src/app/mainwindow.cpp:4401
 #, kde-format
 msgctxt "@info:status"
 msgid "The rule for future messages from %1 could not be made."
 msgstr "De regel voor toekomstige berichten van %1 kon niet worden gemaakt."
 
-#: src/app/mainwindow.cpp:4423
+#: src/app/mainwindow.cpp:4430
 #, kde-format
 msgctxt "@info %1 a folder"
 msgid "%1: no Archive folder to move to"
 msgstr "%1: geen Archief-map om naartoe te verplaatsen"
 
-#: src/app/mainwindow.cpp:4450
+#: src/app/mainwindow.cpp:4457
 #, kde-format
 msgctxt "@info"
 msgid "%1 message moved to the Archive folder."
@@ -6648,7 +6689,7 @@ msgid_plural "%1 messages moved to the Archive folder."
 msgstr[0] "%1 bericht naar de map Archief verplaatst."
 msgstr[1] "%1 berichten naar de map Archief verplaatst."
 
-#: src/app/mainwindow.cpp:4453
+#: src/app/mainwindow.cpp:4460
 #, kde-format
 msgctxt "@info"
 msgid "%1 message deleted."
@@ -6656,7 +6697,7 @@ msgid_plural "%1 messages deleted."
 msgstr[0] "%1 bericht verwijderd."
 msgstr[1] "%1 berichten verwijderd."
 
-#: src/app/mainwindow.cpp:4456
+#: src/app/mainwindow.cpp:4463
 #, kde-format
 msgctxt "@info"
 msgid "%1 old message could be cleaned up (Settings > Clean Up Old Mail)."
@@ -6668,25 +6709,25 @@ msgstr[1] ""
 "%1 oude berichten kunnen worden opgeruimd (Instellingen > Oude e-mail "
 "opruimen)."
 
-#: src/app/mainwindow.cpp:4464
+#: src/app/mainwindow.cpp:4471
 #, kde-format
 msgctxt "@title notification"
 msgid "Old mail cleaned up"
 msgstr "Oude e-mail opgeruimd"
 
-#: src/app/mainwindow.cpp:4485
+#: src/app/mainwindow.cpp:4492
 #, kde-format
 msgctxt "@info file name, %1 a mailbox, %2 a date"
 msgid "Old mail %1 %2"
 msgstr "Oude e-mail %1 %2"
 
-#: src/app/mainwindow.cpp:4496
+#: src/app/mainwindow.cpp:4503
 #, kde-format
 msgctxt "@info %1 a file, %2 the reason"
 msgid "Old mail was not removed: %1 could not be written (%2)."
 msgstr "Oude e-mail is niet verwijderd: %1 kon niet worden geschreven (%2)."
 
-#: src/app/mainwindow.cpp:4503
+#: src/app/mainwindow.cpp:4510
 #, kde-format
 msgctxt "@info"
 msgid "%1 old message could not be saved completely and stays in the mailbox."
@@ -6698,7 +6739,7 @@ msgstr[1] ""
 "%1 oude berichten konden niet volledig worden opgeslagen en blijven in het "
 "postvak."
 
-#: src/app/mainwindow.cpp:4513
+#: src/app/mainwindow.cpp:4520
 #, kde-format
 msgctxt "@info %2 a file"
 msgid "%1 old message saved in %2 and removed from the mailbox."
@@ -6706,7 +6747,7 @@ msgid_plural "%1 old messages saved in %2 and removed from the mailbox."
 msgstr[0] "%1 oud bericht bewaard in %2 en uit het postvak verwijderd."
 msgstr[1] "%1 oude berichten bewaard in %2 en uit het postvak verwijderd."
 
-#: src/app/mainwindow.cpp:4544
+#: src/app/mainwindow.cpp:4551
 #, kde-format
 msgctxt "@info %2 a folder"
 msgid ""
@@ -6726,25 +6767,25 @@ msgstr[1] ""
 "items, taken, contactpersonen of andere soorten die Microsoft Graph niet "
 "toont). Leeg de map in Outlook op het web om ze te verwijderen."
 
-#: src/app/mainwindow.cpp:4548 src/app/mainwindow.cpp:4570
+#: src/app/mainwindow.cpp:4555 src/app/mainwindow.cpp:4577
 #, kde-format
 msgctxt "@title:window"
 msgid "Empty Folder"
 msgstr "Map leegmaken"
 
-#: src/app/mainwindow.cpp:4548
+#: src/app/mainwindow.cpp:4555
 #, kde-format
 msgctxt "@action:button"
 msgid "Open Outlook on the web"
 msgstr "Outlook op het web openen"
 
-#: src/app/mainwindow.cpp:4558
+#: src/app/mainwindow.cpp:4565
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "%1 is empty."
 msgstr "%1 is leeg."
 
-#: src/app/mainwindow.cpp:4568
+#: src/app/mainwindow.cpp:4575
 #, kde-format
 msgctxt "@info %2 a folder"
 msgid "Permanently delete the %1 message in %2?"
@@ -6752,7 +6793,7 @@ msgid_plural "Permanently delete all %1 messages in %2?"
 msgstr[0] "Het %1 bericht in %2 definitief verwijderen?"
 msgstr[1] "Alle %1 berichten in %2 definitief verwijderen?"
 
-#: src/app/mainwindow.cpp:4569
+#: src/app/mainwindow.cpp:4576
 #, kde-format
 msgctxt "@info %2 a folder"
 msgid "Move the %1 message in %2 to Deleted Items?"
@@ -6760,13 +6801,13 @@ msgid_plural "Move all %1 messages in %2 to Deleted Items?"
 msgstr[0] "Het %1 bericht in %2 naar Verwijderde items verplaatsen?"
 msgstr[1] "Alle %1 berichten in %2 naar Verwijderde items verplaatsen?"
 
-#: src/app/mainwindow.cpp:4570
+#: src/app/mainwindow.cpp:4577
 #, kde-format
 msgctxt "@action:button"
 msgid "Empty Folder"
 msgstr "Map leegmaken"
 
-#: src/app/mainwindow.cpp:4580
+#: src/app/mainwindow.cpp:4587
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 message deleted for good."
@@ -6774,7 +6815,7 @@ msgid_plural "%1 messages deleted for good."
 msgstr[0] "%1 bericht definitief verwijderd."
 msgstr[1] "%1 berichten definitief verwijderd."
 
-#: src/app/mainwindow.cpp:4581
+#: src/app/mainwindow.cpp:4588
 #, kde-format
 msgctxt "@info:status"
 msgid "%1 message moved to Deleted Items."
@@ -6782,115 +6823,115 @@ msgid_plural "%1 messages moved to Deleted Items."
 msgstr[0] "%1 bericht naar Verwijderde items verplaatst."
 msgstr[1] "%1 berichten naar Verwijderde items verplaatst."
 
-#: src/app/mainwindow.cpp:4601
+#: src/app/mainwindow.cpp:4608
 #, kde-format
 msgctxt "@title:window"
 msgid "Folder"
 msgstr "Map"
 
-#: src/app/mainwindow.cpp:4614
+#: src/app/mainwindow.cpp:4621
 #, kde-format
 msgctxt "@title:window"
 msgid "New Folder"
 msgstr "Nieuwe map"
 
-#: src/app/mainwindow.cpp:4615
+#: src/app/mainwindow.cpp:4622
 #, kde-format
 msgctxt "@label:textbox %1 a folder"
 msgid "Name of the new folder in %1:"
 msgstr "Naam van de nieuwe map in %1:"
 
-#: src/app/mainwindow.cpp:4616
+#: src/app/mainwindow.cpp:4623
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Name of the new folder:"
 msgstr "Naam van de nieuwe map:"
 
-#: src/app/mainwindow.cpp:4627
+#: src/app/mainwindow.cpp:4634
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Folder %1 created."
 msgstr "Map %1 aangemaakt."
 
-#: src/app/mainwindow.cpp:4638
+#: src/app/mainwindow.cpp:4645
 #, kde-format
 msgctxt "@label:textbox"
 msgid "New name:"
 msgstr "Nieuwe naam:"
 
-#: src/app/mainwindow.cpp:4638
+#: src/app/mainwindow.cpp:4645
 #, kde-format
 msgctxt "@title:window"
 msgid "Rename Folder"
 msgstr "Naam van map wijzigen"
 
-#: src/app/mainwindow.cpp:4645
+#: src/app/mainwindow.cpp:4652
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Folder renamed to %1."
 msgstr "Naam van map gewijzigd in %1."
 
-#: src/app/mainwindow.cpp:4656
+#: src/app/mainwindow.cpp:4663
 #, kde-format
 msgctxt "@title:window %1 a folder"
 msgid "Move Folder %1"
 msgstr "Map %1 verplaatsen"
 
-#: src/app/mainwindow.cpp:4675
+#: src/app/mainwindow.cpp:4682
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Moving folder %1..."
 msgstr "Map %1 verplaatsen..."
 
-#: src/app/mainwindow.cpp:4679
+#: src/app/mainwindow.cpp:4686
 #, kde-format
 msgctxt "@info:status %1 a folder, %2 another"
 msgid "Folder %1 moved to %2."
 msgstr "Map %1 verplaatst naar %2."
 
-#: src/app/mainwindow.cpp:4680
+#: src/app/mainwindow.cpp:4687
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Folder %1 moved to the top of the mailbox."
 msgstr "Map %1 verplaatst naar het hoogste niveau van het postvak."
 
-#: src/app/mainwindow.cpp:4695
+#: src/app/mainwindow.cpp:4702
 #, kde-format
 msgctxt "@info %1 a folder"
 msgid "Permanently delete the folder %1 and everything in it?"
 msgstr "De map %1 en alles erin definitief verwijderen?"
 
-#: src/app/mainwindow.cpp:4696
+#: src/app/mainwindow.cpp:4703
 #, kde-format
 msgctxt "@info %1 a folder"
 msgid "Move the folder %1 and everything in it to Deleted Items?"
 msgstr "De map %1 en alles erin naar Verwijderde items verplaatsen?"
 
-#: src/app/mainwindow.cpp:4697
+#: src/app/mainwindow.cpp:4704
 #, kde-format
 msgctxt "@title:window"
 msgid "Delete Folder"
 msgstr "Map verwijderen"
 
-#: src/app/mainwindow.cpp:4703
+#: src/app/mainwindow.cpp:4710
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Folder %1 deleted for good."
 msgstr "Map %1 definitief verwijderd."
 
-#: src/app/mainwindow.cpp:4704
+#: src/app/mainwindow.cpp:4711
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Folder %1 moved to Deleted Items."
 msgstr "Map %1 verplaatst naar Verwijderde items."
 
-#: src/app/mainwindow.cpp:4717
+#: src/app/mainwindow.cpp:4724
 #, kde-format
 msgctxt "@info:status %1 a folder"
 msgid "Everything in %1 is marked as read."
 msgstr "Alles in %1 is als gelezen gemarkeerd."
 
-#: src/app/mainwindow.cpp:4798
+#: src/app/mainwindow.cpp:4805
 #, kde-format
 msgctxt "@info:status"
 msgid "Undone: %1 message is unread again."
@@ -6898,7 +6939,7 @@ msgid_plural "Undone: %1 messages are unread again."
 msgstr[0] "Ongedaan gemaakt: %1 bericht is weer ongelezen."
 msgstr[1] "Ongedaan gemaakt: %1 berichten zijn weer ongelezen."
 
-#: src/app/mainwindow.cpp:4800
+#: src/app/mainwindow.cpp:4807
 #, kde-format
 msgctxt "@info:status"
 msgid "Undone: %1 message is read again."
@@ -6906,7 +6947,7 @@ msgid_plural "Undone: %1 messages are read again."
 msgstr[0] "Ongedaan gemaakt: %1 bericht is weer gelezen."
 msgstr[1] "Ongedaan gemaakt: %1 berichten zijn weer gelezen."
 
-#: src/app/mainwindow.cpp:4802
+#: src/app/mainwindow.cpp:4809
 #, kde-format
 msgctxt "@info:status"
 msgid "Undone: %1 message moved back."
@@ -6914,7 +6955,7 @@ msgid_plural "Undone: %1 messages moved back."
 msgstr[0] "Ongedaan gemaakt: %1 bericht teruggezet."
 msgstr[1] "Ongedaan gemaakt: %1 berichten teruggezet."
 
-#: src/app/mainwindow.cpp:4803
+#: src/app/mainwindow.cpp:4810
 #, kde-format
 msgctxt "@info:status"
 msgid "Nothing to undo: the messages are no longer there."
@@ -7002,7 +7043,7 @@ msgstr ""
 "Microsoft 365 gaf geen antwoord: dit zijn niet de kopregels van het bericht "
 "zelf, maar die van de kopie op deze computer."
 
-#: src/app/messagewindow.cpp:315 src/app/readingpane.cpp:840
+#: src/app/messagewindow.cpp:315 src/app/readingpane.cpp:859
 #: src/graphmaild/mailrunner.cpp:120
 #, kde-format
 msgctxt "@info a message without a subject"
@@ -7803,13 +7844,13 @@ msgctxt "@label quoted message header"
 msgid "Subject:"
 msgstr "Onderwerp:"
 
-#: src/app/readingpane.cpp:103
+#: src/app/readingpane.cpp:104
 #, kde-format
 msgctxt "@info reading pane without a message"
 msgid "Select a message to read it"
 msgstr "Selecteer een bericht om het te lezen"
 
-#: src/app/readingpane.cpp:170
+#: src/app/readingpane.cpp:175
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -7819,43 +7860,43 @@ msgstr ""
 "Afbeeldingen en andere inhoud van internet zijn geblokkeerd om uw privacy te "
 "beschermen."
 
-#: src/app/readingpane.cpp:174
+#: src/app/readingpane.cpp:179
 #, kde-format
 msgctxt "@action"
 msgid "Load Images"
 msgstr "Afbeeldingen laden"
 
-#: src/app/readingpane.cpp:179
+#: src/app/readingpane.cpp:184
 #, kde-format
 msgctxt "@action"
 msgid "Always for This Sender"
 msgstr "Altijd voor deze afzender"
 
-#: src/app/readingpane.cpp:197
+#: src/app/readingpane.cpp:202
 #, kde-format
 msgctxt "@action"
 msgid "Unsubscribe"
 msgstr "Afmelden"
 
-#: src/app/readingpane.cpp:205
+#: src/app/readingpane.cpp:210
 #, kde-format
 msgctxt "@info"
 msgid "The sender asked for a read receipt."
 msgstr "De afzender heeft om een leesbevestiging gevraagd."
 
-#: src/app/readingpane.cpp:206
+#: src/app/readingpane.cpp:211
 #, kde-format
 msgctxt "@action"
 msgid "Send Receipt"
 msgstr "Bevestiging verzenden"
 
-#: src/app/readingpane.cpp:210
+#: src/app/readingpane.cpp:215
 #, kde-format
 msgctxt "@action"
 msgid "Don't Send"
 msgstr "Niet verzenden"
 
-#: src/app/readingpane.cpp:315
+#: src/app/readingpane.cpp:324
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -7865,7 +7906,7 @@ msgstr ""
 "Dit is een vergaderverzoek, maar de vergadering kon niet uit Microsoft 365 "
 "worden geladen."
 
-#: src/app/readingpane.cpp:316
+#: src/app/readingpane.cpp:325
 #, kde-format
 msgctxt "@info"
 msgid ""
@@ -7875,127 +7916,133 @@ msgstr ""
 "Dit is een bijgewerkte vergadering, maar de vergadering kon niet uit "
 "Microsoft 365 worden geladen."
 
-#: src/app/readingpane.cpp:317
+#: src/app/readingpane.cpp:326
 #, kde-format
 msgctxt "@action"
 msgid "Try Again"
 msgstr "Opnieuw proberen"
 
-#: src/app/readingpane.cpp:359
+#: src/app/readingpane.cpp:368
 #, kde-format
 msgctxt "@info meeting start - end"
 msgid "%1 - %2"
 msgstr "%1 - %2"
 
-#: src/app/readingpane.cpp:373
+#: src/app/readingpane.cpp:383
 #, kde-format
 msgctxt "@info %1 the meeting's time"
 msgid "Meeting: %1"
 msgstr "Vergadering: %1"
 
-#: src/app/readingpane.cpp:373
+#: src/app/readingpane.cpp:383
 #, kde-format
 msgctxt "@info %1 the meeting's time"
 msgid "This meeting was cancelled: %1"
 msgstr "Deze vergadering is geannuleerd: %1"
 
-#: src/app/readingpane.cpp:378
+#: src/app/readingpane.cpp:388
 #, kde-format
 msgctxt "@action"
 msgid "Remove from Calendar"
 msgstr "Uit agenda verwijderen"
 
-#: src/app/readingpane.cpp:381
+#: src/app/readingpane.cpp:391
 #, kde-format
 msgctxt "@info"
 msgid "Removed from the calendar."
 msgstr "Uit de agenda verwijderd."
 
-#: src/app/readingpane.cpp:395
+#: src/app/readingpane.cpp:409
 #, kde-format
 msgctxt "@info meeting time, then the answer so far"
 msgid "Meeting: %1. %2"
 msgstr "Vergadering: %1. %2"
 
-#: src/app/readingpane.cpp:400
+#: src/app/readingpane.cpp:411
+#, kde-format
+msgctxt "@info %1 the appointments at the same time"
+msgid "Overlaps with: %1."
+msgstr "Overlapt met: %1."
+
+#: src/app/readingpane.cpp:418
 #, kde-format
 msgctxt "@action"
 msgid "Accept"
 msgstr "Accepteren"
 
-#: src/app/readingpane.cpp:401
+#: src/app/readingpane.cpp:419
 #, kde-format
 msgctxt "@action"
 msgid "Tentative"
 msgstr "Voorlopig"
 
-#: src/app/readingpane.cpp:402
+#: src/app/readingpane.cpp:420
 #, kde-format
 msgctxt "@action"
 msgid "Decline"
 msgstr "Weigeren"
 
-#: src/app/readingpane.cpp:412
+#: src/app/readingpane.cpp:430
 #, kde-format
 msgctxt "@action"
 msgid "Propose New Time..."
 msgstr "Nieuwe tijd voorstellen..."
 
-#: src/app/readingpane.cpp:460
+#: src/app/readingpane.cpp:478
 #, kde-format
 msgctxt "@info"
 msgid "Accepted tentatively."
 msgstr "Voorlopig geaccepteerd."
 
-#: src/app/readingpane.cpp:460
+#: src/app/readingpane.cpp:478
 #, kde-format
 msgctxt "@info"
 msgid "Accepted."
 msgstr "Geaccepteerd."
 
-#: src/app/readingpane.cpp:460
+#: src/app/readingpane.cpp:478
 #, kde-format
 msgctxt "@info"
 msgid "Declined."
 msgstr "Geweigerd."
 
-#: src/app/readingpane.cpp:471
+#: src/app/readingpane.cpp:489
 #, kde-format
 msgctxt "@info"
 msgid "New time proposed."
 msgstr "Nieuwe tijd voorgesteld."
 
-#: src/app/readingpane.cpp:620
+#: src/app/readingpane.cpp:638
 #, kde-format
 msgctxt "@title:window"
 msgid "Save to OneDrive or SharePoint"
 msgstr "Opslaan in OneDrive of SharePoint"
 
-#: src/app/readingpane.cpp:630
+#: src/app/readingpane.cpp:648
 #, kde-format
 msgctxt "@item file name of an attachment without a name"
 msgid "attachment"
 msgstr "bijlage"
 
-#: src/app/readingpane.cpp:762
+#: src/app/readingpane.cpp:780
 #, kde-format
 msgctxt "@info"
 msgid "Could not open the attachment: %1"
 msgstr "Kan de bijlage niet openen: %1"
 
-#: src/app/readingpane.cpp:871
+#: src/app/readingpane.cpp:890
 #, kde-format
 msgctxt "@info body still downloading"
 msgid "(Loading the message...)"
 msgstr "(Het bericht wordt geladen...)"
 
-#: src/app/readingpane.cpp:929
+#: src/app/readingpane.cpp:948
 #, kde-format
 msgctxt "@info"
 msgid "This message comes from a mailing list."
 msgstr "Dit bericht komt van een mailinglijst."
 
-#: src/app/readingpane.cpp:943
+#: src/app/readingpane.cpp:962
 #, kde-format
 msgctxt "@info %1 a web site"
 msgid ""
@@ -8005,7 +8052,7 @@ msgstr ""
 "Afmelden voor deze mailinglijst? Graph Mail stuurt het afmeldverzoek van de "
 "lijst zelf naar %1."
 
-#: src/app/readingpane.cpp:946
+#: src/app/readingpane.cpp:965
 #, kde-format
 msgctxt "@info %1 an e-mail address"
 msgid ""
@@ -8015,7 +8062,7 @@ msgstr ""
 "Afmelden voor deze mailinglijst? Er opent een bericht aan %1; verstuur het "
 "om u af te melden."
 
-#: src/app/readingpane.cpp:949
+#: src/app/readingpane.cpp:968
 #, kde-format
 msgctxt "@info %1 a web site"
 msgid ""
@@ -8025,37 +8072,37 @@ msgstr ""
 "Afmelden voor deze mailinglijst? De pagina van de lijst op %1 opent in uw "
 "browser."
 
-#: src/app/readingpane.cpp:956
+#: src/app/readingpane.cpp:975
 #, kde-format
 msgctxt "@title:window"
 msgid "Unsubscribe"
 msgstr "Afmelden"
 
-#: src/app/readingpane.cpp:957
+#: src/app/readingpane.cpp:976
 #, kde-format
 msgctxt "@action:button"
 msgid "Unsubscribe"
 msgstr "Afmelden"
 
-#: src/app/readingpane.cpp:973
+#: src/app/readingpane.cpp:992
 #, kde-format
 msgctxt "@info"
 msgid "Unsubscribing..."
 msgstr "Afmelden..."
 
-#: src/app/readingpane.cpp:981
+#: src/app/readingpane.cpp:1000
 #, kde-format
 msgctxt "@info %1 a web site"
 msgid "%1 took the unsubscribe request."
 msgstr "%1 heeft het afmeldverzoek aangenomen."
 
-#: src/app/readingpane.cpp:985
+#: src/app/readingpane.cpp:1004
 #, kde-format
 msgctxt "@info %1 a web site, %2 the reason"
 msgid "%1 did not take the unsubscribe request (%2)."
 msgstr "%1 heeft het afmeldverzoek niet aangenomen (%2)."
 
-#: src/app/readingpane.cpp:1005
+#: src/app/readingpane.cpp:1024
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "More actions"

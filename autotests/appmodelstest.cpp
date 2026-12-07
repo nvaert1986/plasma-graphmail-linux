@@ -14,6 +14,7 @@
 #include "messagedrag.h"
 #include "readreceipts.h"
 #include "recipientslabel.h"
+#include "meetingday.h"
 #include "recipientedit.h"
 #include "replyoptions.h"
 #include "sweepdialog.h"
@@ -1137,6 +1138,51 @@ private Q_SLOTS:
         QVERIFY(!effective(on, FolderRule{FolderRule::Mode::Off, Action::Archive, 365}));
         QVERIFY(excluded(QStringLiteral("deleteditems")) && excluded(QStringLiteral("archive")) && excluded(QStringLiteral("drafts")));
         QVERIFY(!excluded(QStringLiteral("inbox")) && !excluded(QString()));
+    }
+
+    // 0.14.9: what an invitation overlaps in the user's own calendar: busy, tentative, away; not
+    // free, cancelled or the meeting itself; all-day items only when busy or away
+    void meetingOverlaps()
+    {
+        const QDate day(2026, 12, 14);
+        auto timed = [day](const QString &subject, int fromHour, int toHour, int showAs, const QString &graphId = {}) {
+            GraphMail::DisplayEvent e;
+            e.subject = subject;
+            e.graphId = graphId;
+            e.start = QDateTime(day, QTime(fromHour, 0));
+            e.end = QDateTime(day, QTime(toHour, 0));
+            e.firstDay = day;
+            e.lastDay = day;
+            e.showAs = showAs;
+            return e;
+        };
+        auto allDay = [day](const QString &subject, int showAs) {
+            GraphMail::DisplayEvent e;
+            e.subject = subject;
+            e.allDay = true;
+            e.start = QDateTime(day, QTime(0, 0));
+            e.end = QDateTime(day.addDays(1), QTime(0, 0));
+            e.firstDay = day;
+            e.lastDay = day;
+            e.showAs = showAs;
+            return e;
+        };
+        GraphMail::DisplayEvent cancelled = timed(QStringLiteral("Cancelled review"), 12, 13, 2);
+        cancelled.cancelled = true;
+        const QList<GraphMail::DisplayEvent> events{timed(QStringLiteral("Planning"), 11, 13, 2),
+                                                   timed(QStringLiteral("Lunch walk"), 12, 13, 0),
+                                                   cancelled,
+                                                   timed(QStringLiteral("Before"), 9, 12, 1),
+                                                   timed(QStringLiteral("After"), 13, 14, 2),
+                                                   timed(QStringLiteral("The invitation"), 12, 13, 1, QStringLiteral("E1")),
+                                                   allDay(QStringLiteral("Day off"), 3),
+                                                   allDay(QStringLiteral("Birthday"), 0)};
+        // The meeting 12:00-13:00: "Before" ends at 12 and "After" starts at 13, so neither overlaps
+        const QStringList hits = GraphMail::MeetingDay::overlaps(events, QStringLiteral("E1"), QDateTime(day, QTime(12, 0)), QDateTime(day, QTime(13, 0)), false);
+        QCOMPARE(hits, (QStringList{QStringLiteral("Planning"), QStringLiteral("Day off")}));
+        // An hour later "After" overlaps, "Planning" not
+        const QStringList later = GraphMail::MeetingDay::overlaps(events, QStringLiteral("E1"), QDateTime(day, QTime(13, 0)), QDateTime(day, QTime(14, 0)), false);
+        QCOMPARE(later, (QStringList{QStringLiteral("After"), QStringLiteral("Day off")}));
     }
 
     // 0.14.8: many recipients collapse to one line per field with "+ N more" (names only, the

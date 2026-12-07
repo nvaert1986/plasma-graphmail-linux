@@ -81,6 +81,8 @@
 #include <QAbstractItemView>
 #include <QCompleter>
 #include <QDialog>
+#include <QPushButton>
+#include <QTextList>
 #include <QTextTable>
 #include <QWidgetAction>
 #include <QMouseEvent>
@@ -226,7 +228,15 @@ ComposerWindow::ComposerWindow(MailboxSet *mailboxes, DaemonClient *daemon, cons
     m_quoteHeader->setTextFormat(Qt::RichText);
     m_quoteHeader->setWordWrap(true);
     m_quoteHeader->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    quoteLayout->addWidget(m_quoteHeader);
+    // The original as it is, or (Edit Original) moved into the text to change it, as in Outlook
+    m_editOriginal = new QPushButton(QIcon::fromTheme(QStringLiteral("document-edit")), i18nc("@action:button", "Edit Original"), m_quoteBox);
+    m_editOriginal->setToolTip(i18nc("@info:tooltip", "Move the original message into your text, to change or shorten it"));
+    m_editOriginal->setEnabled(false);
+    connect(m_editOriginal, &QPushButton::clicked, this, &ComposerWindow::editOriginal);
+    auto *quoteTop = new QHBoxLayout;
+    quoteTop->addWidget(m_quoteHeader, 1);
+    quoteTop->addWidget(m_editOriginal, 0, Qt::AlignTop);
+    quoteLayout->addLayout(quoteTop);
     quoteLayout->addWidget(m_quoteView, 1);
     m_quoteBox->setVisible(false);
     m_splitter->addWidget(m_editor);
@@ -564,6 +574,15 @@ void ComposerWindow::setupActions()
     // The editor was switched to rich text before its actions existed; the table menu only learns the
     // mode from that switch and does nothing in plain text
     m_editor->composerActions()->textModeChanged(m_editor->textMode());
+    // KPIMTextEdit enables its list level actions (Increase/Decrease List Level) only after
+    // setActionsEnabled(true); without it they stayed greyed out in every list (0.14.9). Plain text
+    // turns the formatting actions off, rich text on
+    const auto followMode = [this](KPIMTextEdit::RichTextComposer::Mode mode) {
+        m_editor->composerActions()->setActionsEnabled(mode == KPIMTextEdit::RichTextComposer::Rich);
+        m_editor->composerActions()->updateActionStates();
+    };
+    connect(m_editor, &KPIMTextEdit::RichTextComposer::textModeChanged, this, followMode);
+    followMode(m_editor->textMode());
     // The font box applies a font on Enter or a pick from its list, not at every letter typed
     if (auto *fontFamily = qobject_cast<KFontAction *>(actions->action(QStringLiteral("format_font_family")))) {
         new FontFamilyBox(fontFamily, m_editor);
@@ -934,6 +953,57 @@ void ComposerWindow::showQuote()
         m_quoteView->showBody(m_store, m_blobs, m_quoteSource, false);
     }
     m_quoteBox->setVisible(true);
+    // Only once there is an original to move (it may still be on its way)
+    m_editOriginal->setEnabled(!m_quoteHtml.isEmpty() || !m_quoteText.isEmpty());
+}
+
+void ComposerWindow::editOriginal()
+{
+    if (m_quoteHtml.isEmpty() && m_quoteText.isEmpty()) {
+        return;
+    }
+    if (!m_testMode
+        && KMessageBox::warningContinueCancel(this,
+                                              i18nc("@info",
+                                                    "The original message moves into your text, so you can change or shorten it. Its layout "
+                                                    "(tables, colours, fonts) can look different afterwards, also for the recipients."),
+                                              i18nc("@title:window", "Edit Original"),
+                                              KGuiItem(i18nc("@action:button", "Edit Original"), QStringLiteral("document-edit")),
+                                              KStandardGuiItem::cancel(),
+                                              QStringLiteral("EditOriginal"))
+            != KMessageBox::Continue) {
+        return;
+    }
+    // At the end of the text, as one step Ctrl+Z takes back
+    QTextCursor cursor(m_editor->document());
+    cursor.movePosition(QTextCursor::End);
+    cursor.beginEditBlock();
+    if (m_editor->textMode() == KPIMTextEdit::RichTextComposer::Rich && !m_quoteHtml.isEmpty()) {
+        cursor.insertBlock();
+        cursor.insertHtml(m_quoteHtml);
+    } else {
+        cursor.insertText(QStringLiteral("\n\n") + m_quoteText);
+    }
+    cursor.endEditBlock();
+    // Sent from the text from now on, not added again; a draft keeps it in its text
+    m_quoteHtml.clear();
+    m_quoteText.clear();
+    m_quoteSource = 0;
+    m_quoteBox->setVisible(false);
+    setDirty();
+}
+
+QString ComposerWindow::editOriginalForTests()
+{
+    const int before = int(m_editor->toPlainText().size());
+    const bool enabled = m_editOriginal->isEnabled();
+    editOriginal();
+    return QStringLiteral("button was enabled %1, quote box shown %2, text %3 -> %4 characters, quote left %5")
+        .arg(enabled)
+        .arg(m_quoteBox->isVisible())
+        .arg(before)
+        .arg(m_editor->toPlainText().size())
+        .arg(!m_quoteHtml.isEmpty() || !m_quoteText.isEmpty());
 }
 
 void ComposerWindow::restore(const Outgoing &record)
@@ -1541,7 +1611,8 @@ QStringList ComposerWindow::typeBodyForTests(const QString &text)
 QStringList ComposerWindow::keysForTests(const QString &script)
 {
     // | is Enter, < is Shift+Left, # colours the selection red, ^ is the Font Color button, _ its
-    // Automatic, % is Insert Table, } picks the @mention list's entry, ~ is Ctrl+Z (logs the text)
+    // Automatic, % is Insert Table, } picks the @mention list's entry, ~ is Ctrl+Z (logs the text),
+    // * starts a bullet list, > is Tab, { is Shift+Tab, ? logs the list level and the two list actions
     m_editor->setFocus();
     QStringList log;
     const auto press = [this](int key, Qt::KeyboardModifiers modifiers, const QString &text) {
@@ -1600,6 +1671,19 @@ QStringList ComposerWindow::keysForTests(const QString &script)
             const QTextTable *table = found == frames.cend() ? nullptr : qobject_cast<QTextTable *>(*found);
             log.append(table ? QStringLiteral("table %1x%2, cursor in it: %3").arg(table->rows()).arg(table->columns()).arg(m_editor->textCursor().currentTable() == table)
                              : QStringLiteral("no table"));
+        } else if (c == QLatin1Char('*')) {
+            m_editor->composerControler()->setListStyle(1);
+        } else if (c == QLatin1Char('>')) {
+            press(Qt::Key_Tab, Qt::NoModifier, QStringLiteral("\t"));
+        } else if (c == QLatin1Char('{')) {
+            press(Qt::Key_Backtab, Qt::ShiftModifier, QString());
+        } else if (c == QLatin1Char('?')) {
+            const QTextList *list = m_editor->textCursor().currentList();
+            log.append(QStringLiteral("level %1, more %2, less %3, tabs %4")
+                           .arg(list ? list->format().indent() : 0)
+                           .arg(actionCollection()->action(QStringLiteral("format_list_indent_more"))->isEnabled())
+                           .arg(actionCollection()->action(QStringLiteral("format_list_indent_less"))->isEnabled())
+                           .arg(m_editor->toPlainText().count(QLatin1Char('\t'))));
         } else if (c == QLatin1Char('~')) {
             press(Qt::Key_Z, Qt::ControlModifier, QString());
             log.append(QStringLiteral("undo -> [%1] cursor %2")
@@ -2126,6 +2210,21 @@ bool ComposerWindow::eventFilter(QObject *watched, QEvent *event)
             } else if (const QModelIndex current = m_mention->popup()->currentIndex(); current.isValid()) {
                 insertMention(current.data().toString());
             }
+            return true;
+        }
+        // Tab and Shift+Tab in a list item raise and lower its level, as in Outlook (0.14.9: Tab typed
+        // a tab, Shift+Tab left the text for the field above)
+        if ((key == Qt::Key_Tab || key == Qt::Key_Backtab) && !(keyEvent->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
+            && m_editor->textMode() == KPIMTextEdit::RichTextComposer::Rich && m_editor->textCursor().currentList()) {
+            KPIMTextEdit::RichTextComposerControler *controler = m_editor->composerControler();
+            if (key == Qt::Key_Tab && !(keyEvent->modifiers() & Qt::ShiftModifier)) {
+                if (controler->canIndentList()) {
+                    controler->indentListMore();
+                }
+            } else if (controler->canDedentList()) {
+                controler->indentListLess();
+            }
+            m_editor->composerActions()->updateActionStates();
             return true;
         }
         const QKeySequence sequence(keyEvent->keyCombination());

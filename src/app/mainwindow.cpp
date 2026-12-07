@@ -434,6 +434,13 @@ MainWindow::MainWindow(MailboxSet *mailboxes, DaemonClient *daemon, QWidget *par
         }
     });
     connect(m_reading, &ReadingPane::mailtoRequested, this, &MainWindow::openMailto);
+    // An invitation's day strip (0.14.9): the appointment, or the calendar on that day
+    connect(m_reading, &ReadingPane::calendarEventRequested, this, [this](const QString &mailboxKey, qint64 event) {
+        openCalendar()->openEvent(mailboxKey, event);
+    });
+    connect(m_reading, &ReadingPane::calendarDayRequested, this, [this](QDate day) {
+        openCalendar()->goTo(day);
+    });
     connect(m_reading, &ReadingPane::printRequested, this, [this] {
         printMessage();
     });

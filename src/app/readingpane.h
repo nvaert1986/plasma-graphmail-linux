@@ -28,6 +28,7 @@ namespace GraphMail
 {
 
 class RecipientsLabel;
+class MeetingDay;
 
 class AttachmentStrip;
 class DaemonClient;
@@ -104,6 +105,9 @@ Q_SIGNALS:
     void mailtoRequested(const QString &link);
     // Print... from the message's right-click menu
     void printRequested();
+    // The invitation's day strip: an appointment, or the calendar on that day
+    void calendarEventRequested(const QString &mailboxKey, qint64 event);
+    void calendarDayRequested(QDate day);
 
 private:
     class AvatarLabel;
@@ -139,6 +143,8 @@ private:
     KMessageWidget *m_notice;
     // A meeting request or cancellation: the event's time, the answer buttons
     KMessageWidget *m_meeting;
+    // The user's day around an invitation's time (0.14.9)
+    MeetingDay *m_meetingDay;
     // A mailing list's Unsubscribe (docs/PHASE9B.md 9b.22)
     KMessageWidget *m_unsubscribeBar;
     // The sender asked for a read receipt and the user is asked (docs/PHASE9B.md 9b.12)

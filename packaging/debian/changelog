@@ -1,3 +1,12 @@
+plasma-graphmail-linux (0.14.9-1) unstable; urgency=medium
+
+  * Edit Original in Reply and Forward moves the original into the text;
+    an invitation shows the user's own day around the meeting and what
+    it overlaps; Increase/Decrease List Level work in the composer, also
+    with Tab and Shift+Tab. More in CHANGELOG.md.
+
+ -- nvaert1986 <25772781+nvaert1986@users.noreply.github.com>  Mon, 07 Dec 2026 16:00:00 +0100
+
 plasma-graphmail-linux (0.14.8-1) unstable; urgency=medium
 
   * A moved folder shows in its new place at once; moves and other

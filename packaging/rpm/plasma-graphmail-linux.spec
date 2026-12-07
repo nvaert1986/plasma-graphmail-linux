@@ -4,7 +4,7 @@
 # (with plasma-graphmail-linux-<version>.tar.gz next to it)
 
 Name:           plasma-graphmail-linux
-Version:        0.14.8
+Version:        0.14.9
 Release:        1%{?dist}
 Summary:        Mail, calendar, contacts and tasks of Microsoft 365 for KDE Plasma
 License:        GPL-3.0-or-later
@@ -121,6 +121,10 @@ affiliated with Microsoft.
 %{_userunitdir}/plasma-graphmail-linux.service
 
 %changelog
+* Mon Dec 07 2026 nvaert1986 <25772781+nvaert1986@users.noreply.github.com> - 0.14.9-1
+- Edit Original in Reply and Forward; invitations show the day around the meeting and
+  what it overlaps; list levels in the composer work, also with Tab and Shift+Tab
+
 * Wed Dec 02 2026 nvaert1986 <25772781+nvaert1986@users.noreply.github.com> - 0.14.8-1
 - Folder moves show at once; changes sent in batches with a progress bar; totals follow
   moves; many recipients collapse to one line with "+ N more"

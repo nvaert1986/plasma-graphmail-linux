@@ -3,6 +3,7 @@
 
 #include "readingpane.h"
 #include "recipientslabel.h"
+#include "meetingday.h"
 #include "graphsynclink.h"
 #include "attachmentpreview.h"
 #include "attachmentstrip.h"
@@ -109,6 +110,7 @@ ReadingPane::ReadingPane(QWidget *parent)
     , m_remoteBar(new KMessageWidget(this))
     , m_notice(new KMessageWidget(this))
     , m_meeting(new KMessageWidget(this))
+    , m_meetingDay(new MeetingDay(this))
     , m_unsubscribeBar(new KMessageWidget(this))
     , m_receiptBar(new KMessageWidget(this))
     , m_attachments(new AttachmentStrip(this))
@@ -123,6 +125,9 @@ ReadingPane::ReadingPane(QWidget *parent)
     m_meeting->setWordWrap(true);
     m_meeting->setCloseButtonVisible(false);
     m_meeting->hide();
+    m_meetingDay->hide();
+    connect(m_meetingDay, &MeetingDay::eventOpenRequested, this, &ReadingPane::calendarEventRequested);
+    connect(m_meetingDay, &MeetingDay::dayOpenRequested, this, &ReadingPane::calendarDayRequested);
     connect(m_attachments, &AttachmentStrip::openRequested, this, &ReadingPane::openAttachment);
     connect(m_attachments, &AttachmentStrip::previewRequested, this, &ReadingPane::previewAttachment);
     connect(m_attachments, &AttachmentStrip::saveRequested, this, [this](qint64 attachment) {
@@ -246,6 +251,7 @@ ReadingPane::ReadingPane(QWidget *parent)
     layout->addWidget(line);
     layout->addWidget(m_notice);
     layout->addWidget(m_meeting);
+    layout->addWidget(m_meetingDay);
     layout->addWidget(m_receiptBar);
     layout->addWidget(m_unsubscribeBar);
     layout->addWidget(m_remoteBar);
@@ -269,6 +275,7 @@ void ReadingPane::setContext(DaemonClient *daemon, MailboxSet *mailboxes)
 {
     m_daemon = daemon;
     m_mailboxes = mailboxes;
+    m_meetingDay->setMailboxes(mailboxes);
 }
 
 QString ReadingPane::mailboxKey() const
@@ -297,6 +304,7 @@ void ReadingPane::followMeetingKind(const MessageRow &message)
         showMeeting(message);
     } else {
         m_meeting->hide();
+        m_meetingDay->hide();
         m_meetingEventId.clear();
     }
 }
@@ -311,6 +319,7 @@ void ReadingPane::meetingNotLoaded(const MessageRow &message)
         m_meeting->removeAction(a);
         a->deleteLater();
     }
+    m_meetingDay->hide();
     m_meeting->setMessageType(KMessageWidget::Warning);
     m_meeting->setText(message.itemType == 1 ? i18nc("@info", "This is a meeting request, but its meeting could not be loaded from Microsoft 365.")
                                              : i18nc("@info", "This is a meeting update, but its meeting could not be loaded from Microsoft 365."));
@@ -368,6 +377,7 @@ void ReadingPane::showMeeting(const MessageRow &message)
                             a->deleteLater();
                         }
                         if (event.value(QLatin1String("isCancelled")).toBool() || !request) {
+                            m_meetingDay->hide();
                             m_meeting->setMessageType(KMessageWidget::Warning);
                             const bool cancelled = event.value(QLatin1String("isCancelled")).toBool();
                             m_meeting->setText(cancelled ? i18nc("@info %1 the meeting's time", "This meeting was cancelled: %1", time) : i18nc("@info %1 the meeting's time", "Meeting: %1", time));
@@ -392,7 +402,15 @@ void ReadingPane::showMeeting(const MessageRow &message)
                                 : response == QLatin1String("tentativelyAccepted")        ? i18nc("@info", "You accepted tentatively.")
                                 : response == QLatin1String("declined")                   ? i18nc("@info", "You declined.")
                                                                                            : i18nc("@info", "Please respond.");
-                            m_meeting->setText(i18nc("@info meeting time, then the answer so far", "Meeting: %1. %2", time, answered));
+                            // The user's own day around it, and what it overlaps (as Outlook shows it)
+                            const QStringList overlaps =
+                                m_meetingDay->show(key, eventId, start, end, allDay, event.value(QLatin1String("subject")).toString());
+                            m_meetingDay->setVisible(true);
+                            QString text = i18nc("@info meeting time, then the answer so far", "Meeting: %1. %2", time, answered);
+                            if (!overlaps.isEmpty()) {
+                                text += QLatin1Char(' ') + i18nc("@info %1 the appointments at the same time", "Overlaps with: %1.", overlaps.join(QStringLiteral(", ")));
+                            }
+                            m_meeting->setText(text);
                             const struct {
                                 const char *action;
                                 const char *icon;
@@ -825,6 +843,7 @@ void ReadingPane::showMessage(Store *store, BlobStore *blobs, qint64 message)
         m_pending.clear();
         m_notice->hide();
         m_meeting->hide();
+        m_meetingDay->hide();
         m_unsubscribeBar->hide();
         m_unsubscribe = {};
         m_meetingEventId.clear();

@@ -135,6 +135,7 @@ add_executable(plasma-graphmail-linux
     app/graphsynclink.cpp
     app/composercloud.cpp
     app/readingpane.cpp
+    app/meetingday.cpp
     app/recipientslabel.cpp
     app/readreceipts.cpp
     app/recurrence.cpp

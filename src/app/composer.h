@@ -30,6 +30,7 @@ namespace KPIMTextEdit
 class RichTextComposer;
 }
 
+class QPushButton;
 namespace GraphMail
 {
 
@@ -111,6 +112,8 @@ public:
     QStringList dropFilesForTests(const QStringList &paths);
     // Plays keys on the text (see the function for the signs); gives the text after each undo
     QStringList keysForTests(const QString &script);
+    // Tests: Edit Original without its question; gives what changed (no text, counts only)
+    QString editOriginalForTests();
     // Inserts HTML (a paste) and, a few seconds later, lists the pictures: name and whether the
     // editor holds it
     void insertHtmlForTests(const QString &html);
@@ -227,6 +230,9 @@ private:
     QSplitter *m_splitter;
     QWidget *m_quoteBox;
     QLabel *m_quoteHeader;
+    // Moves the original into the editor to change it (0.14.9, Outlook's way); asks first
+    QPushButton *m_editOriginal = nullptr;
+    void editOriginal();
     MailView *m_quoteView;
 
     KActionMenu *m_send;
